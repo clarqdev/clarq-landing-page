@@ -27,7 +27,7 @@
       </div>
       <div class="start-hint">click to start</div>
     </div>
-    <div class="scroll-hint" aria-hidden="true"></div>
+    <div class="location-text" aria-hidden="true"> BASED IN TORONTO</div>
   </div>
 
   <!-- Content -->
@@ -40,7 +40,7 @@
 
     <!-- ChatGPT Section -->
     <section id="chatgpt-section" aria-label="Email signup">
-      <h1>Sign up for waitlist?</h1>
+      <h1>Sign up for the waitlist.</h1>
 
       <form id="signupForm" novalidate>
         <div class="prompt-row" data-state="idle">
@@ -75,7 +75,7 @@
           <button type="button" class="icon-btn icon-btn--with-bg" aria-label="Audio levels">
             <svg viewBox="0 0 256 256" width="20" height="20" 
                  fill="currentColor" aria-hidden="true">
-              <path d="M56,96v64a8,8,0,0,1-16,0V96a8,8,0,0,1,16,0ZM88,24a8,8,0,0,0-8,8V224a8,8,0,0,0,16,0V32A8,8,0,0,0,88,24Zm40,32a8,8,0,0,0-8,8V192a8,8,0,0,0,16,0V64A8,8,0,0,0,128,56Zm40,32a8,8,0,0,0-8,8v64a8,8,0,0,0,16,0V96A8,8,0,0,0,168,88Zm40-16a8,8,0,0,0-8,8v96a8,8,0,0,0,16,0V80A8,0,0,0,208,72Z"/>
+              <path d="M56,96v64a8,8,0,0,1-16,0V96a8,8,0,0,1,16,0ZM88,24a8,8,0,0,0-8,8V224a8,8,0,0,0,16,0V32A8,8,0,0,0,88,24Zm40,32a8,8,0,0,0-8,8V192a8,8,0,0,0,16,0V64A8,8,0,0,0,128,56Zm40,32a8,8,0,0,0-8,8v64a8,8,0,0,0,16,0V96A8,8,0,0,0,168,88Zm40-16a8,8,0,0,0-8,8v96a8,8,0,0,0,16,0V80A8,8,0,0,0,208,72Z"/>
             </svg>
           </button>
         </div>
@@ -88,6 +88,24 @@
       <div id="responseArea" class="response-area" role="status" aria-live="polite" aria-atomic="true"></div>
     </section>
   </div>
+
+  <!-- Scroll Cue Section -->
+  <section id="scrollCueSection">
+    <!-- Scroll cue / pill nav -->
+    <div id="scrollCue" aria-hidden="true">
+      <!-- mouse outline -->
+      <div class="mouse">
+        <span class="wheel" aria-hidden="true"></span>
+      </div>
+
+      <!-- pill nav (hidden until expanded) -->
+      <nav class="pillNav" aria-label="Secondary">
+        <a href="#archives">ARCHIVES</a>
+        <a href="#insights">INSIGHTS</a>
+        <a href="#contact">CONTACT</a>
+      </nav>
+    </div>
+  </section>
 
   <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/ScrollTrigger.min.js"></script>

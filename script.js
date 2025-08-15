@@ -1,12 +1,10 @@
 (function(){
   const intro = document.getElementById('intro');
   const brand = document.getElementById('brand');
-  const scrollHint = document.querySelector('.scroll-hint');
   const veil = document.getElementById('invert-veil');
 
   let handedOff = false;
   let clarqAnimationComplete = false;
-  let pillAnimationTriggered = false;
   let started = false;
 
   // --- smooth scroll-driven color inversion (light -> dark) -----------------
@@ -41,6 +39,7 @@
       // Update CSS vars FIRST so wrappers reading vars repaint together
       document.documentElement.style.setProperty('--bg', bgColor);
       document.documentElement.style.setProperty('--ink', fgColor);
+      document.documentElement.style.setProperty('--ink-rgb', `${fg}, ${fg}, ${fg}`);
       // Then apply to html/body as a fallback
       document.documentElement.style.backgroundColor = bgColor;
       document.documentElement.style.color = fgColor;
@@ -97,7 +96,15 @@
     if (started) return;
     started = true;
     intro.classList.add('started');
-    setTimeout(()=>{ if (scrollHint) scrollHint.style.opacity = 0.6; }, 800);
+
+    // Show scroll cue with same timing as "BASED IN TORONTO"
+    setTimeout(() => {
+      const scrollCue = document.querySelector('#scrollCue');
+      if (scrollCue) {
+        scrollCue.classList.add('fade-in');
+      }
+    }, 200); // Same .2s delay as location text
+
     setTimeout(()=>{ clarqAnimationComplete = true; }, 1100); // Mark animation complete
     setTimeout(handOffToSection, 1100);
   }
@@ -107,63 +114,11 @@
     if (!started && window.scrollY > 0) startExperience();
     // Handle first scroll for handoff
     if (window.scrollY > 8) handOffToSection();
-    
-    // Handle pill animation after clarq animation is complete
-    if (!pillAnimationTriggered && window.scrollY > 0) {
-      pillAnimationTriggered = true;
-      if (scrollHint) {
-        scrollHint.classList.add('pill');
-      }
-    }
-
-    // Ensure visible once started
-    if (scrollHint && started && parseFloat(scrollHint.style.opacity || 0) < 0.6) {
-      scrollHint.style.opacity = 0.6;
-    }
 
     // Schedule smooth color update based on total scroll progress
     scheduleColorUpdate();
   }
 
-  // Initialize GSAP ScrollTrigger expansion once GSAP is loaded
-  function initGsapExpansion(){
-    if (!window.gsap || !window.ScrollTrigger || !scrollHint) return;
-    gsap.registerPlugin(ScrollTrigger);
-
-    const BASE = 24;           // base width matches CSS
-    const TARGET_PILL_W = 120; // desired max pill width in px
-    const PADDING = 64;        // keep away from edges
-    const MAX_SCALE_CAP = TARGET_PILL_W / BASE; // e.g., 120 / 24 = 5
-    const maxScale = () => {
-      const maxWViewport = Math.max(0, window.innerWidth - PADDING);
-      const viewportScale = maxWViewport / BASE;
-      // Clamp to a tasteful pill width; do not exceed 120px equivalent
-      return Math.max(1, Math.min(MAX_SCALE_CAP, viewportScale));
-    };
-
-    // First scroll flips to pill, hiding inner line
-    ScrollTrigger.create({
-      start: 0,
-      end: "+=1",
-      onEnter: () => scrollHint.classList.add('pill')
-    });
-
-    gsap.to(scrollHint, {
-      scaleX: () => maxScale(),
-      borderRadius: 20,
-      ease: "none",
-      scrollTrigger: {
-        trigger: document.body,
-        start: "top top",
-        end: () => "+=" + window.innerHeight,
-        scrub: 0.25,
-        onRefresh: (self) => {
-          self.animation.vars.scaleX = maxScale();
-          self.animation.invalidate();
-        }
-      }
-    });
-  }
 
   // Initialize color inversion via GSAP ScrollTrigger so it works with smooth-scroll libs
   function initGsapColor(){
@@ -191,6 +146,7 @@
           const fgColor = `rgb(${fg}, ${fg}, ${fg})`;
           document.documentElement.style.setProperty('--bg', bgColor);
           document.documentElement.style.setProperty('--ink', fgColor);
+          document.documentElement.style.setProperty('--ink-rgb', `${fg}, ${fg}, ${fg}`);
           document.documentElement.style.backgroundColor = bgColor;
           document.documentElement.style.color = fgColor;
           document.body.style.backgroundColor = bgColor;
@@ -226,6 +182,7 @@
           
           document.documentElement.style.setProperty('--bg', bgColor);
           document.documentElement.style.setProperty('--ink', fgColor);
+          document.documentElement.style.setProperty('--ink-rgb', `${fg}, ${fg}, ${fg}`);
           document.documentElement.style.backgroundColor = bgColor;
           document.documentElement.style.color = fgColor;
           document.body.style.backgroundColor = bgColor;
@@ -247,19 +204,20 @@
   }
   // Initialize both color systems
   if (document.readyState === 'complete' || document.readyState === 'interactive') {
-    initGsapExpansion();
     initGsapColor();
-    initSecondColorTransition(); // Add this line
+    initSecondColorTransition();
   } else {
     window.addEventListener('load', () => { 
-      initGsapExpansion(); 
       initGsapColor(); 
-      initSecondColorTransition(); // Add this line
+      initSecondColorTransition();
     });
   }
 
   // Initialize veil on load
   if (veil) veil.style.opacity = '0';
+
+  // Initialize CSS custom properties for scroll cue colors
+  document.documentElement.style.setProperty('--ink-rgb', '17, 17, 17'); // Initial dark ink color
 
   // ===== EMAIL SIGNUP FUNCTIONALITY =====
   /**
@@ -279,7 +237,7 @@
   // Configuration constants
   const PULSE_DURATION = 1400; // ms
   const TYPING_SPEED = 35; // ms per character
-  const SUCCESS_MESSAGE = "Thanks for signing up. Looking forward to your feedback.";
+  const SUCCESS_MESSAGE = "Thanks for signing up. We look forward to your feedback.";
 
   let isSubmitting = false;
 
@@ -487,4 +445,132 @@
 
   // Initialize signup functionality
   initSignup();
+
+  // ===== SCROLL CUE FUNCTIONALITY =====
+  
+  /**
+   * Initialize scroll cue with mouse animation that morphs into pill nav
+   * @param {Object} config - Configuration options
+   * @param {string} config.clarqSelector - Selector for element whose animation indicates "intro running"
+   * @param {string} config.cueRoot - Scope root selector
+   * @param {boolean} config.expandOnAnyScroll - Whether to expand on any scroll
+   */
+  function initScrollCue({
+    clarqSelector = "#brand",              // Use brand selector since it's the CLARQ element
+    cueRoot = "#scrollCueSection",         
+    expandOnAnyScroll = true,
+  } = {}) {
+    console.log('initScrollCue called with:', { clarqSelector, cueRoot, expandOnAnyScroll });
+    const root = document.querySelector(cueRoot);
+    console.log('root element found:', root);
+    if (!root) return;
+    
+    const cue = root.querySelector("#scrollCue");
+    console.log('cue element found:', cue);
+    if (!cue) return;
+    
+    const mouse = cue.querySelector(".mouse");
+    const pill = cue.querySelector(".pillNav");
+    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    // Initially hidden - will fade in automatically when .intro.started is added via CSS animation
+    cue.style.display = "block"; // Show but invisible (opacity:0 in CSS)
+
+    // When Clarq intro finishes, allow expansion on first scroll
+    const clarq = document.querySelector(clarqSelector);
+    const enableExpand = () => {
+      if (enabled) return;
+      enabled = true;
+      // nothing else; we just wait for first scroll
+    };
+
+    let enabled = false, expanded = false;
+    console.log('Initial state - enabled:', enabled, 'expanded:', expanded);
+
+    // Prefer explicit custom event; fall back to animationend or timeout
+    window.addEventListener("clarq:finished", enableExpand, { once: true });
+    
+    // Listen for the existing clarqAnimationComplete variable instead of animationend
+    // since the existing code already tracks when animation is complete
+    const checkClarqComplete = () => {
+      console.log('Checking clarqAnimationComplete:', clarqAnimationComplete);
+      if (clarqAnimationComplete) {
+        console.log('CLARQ animation complete - enabling scroll cue');
+        enableExpand();
+        return;
+      }
+      setTimeout(checkClarqComplete, 100); // Check every 100ms
+    };
+    checkClarqComplete();
+    
+    // Safety fallback
+    setTimeout(() => {
+      console.log('Safety fallback - enabling scroll cue after 4 seconds');
+      enableExpand();
+    }, 4000); 
+
+    // Simple immediate morph function
+    const morphToPill = () => {
+      if (!enabled || expanded) return;
+      expanded = true;
+      
+      console.log('🎯 MORPHING TO PILL NOW!');
+      const mouse = cue.querySelector('.mouse');
+      const pillNav = cue.querySelector('.pillNav');
+      
+      if (mouse && pillNav) {
+        // Add class and force animation immediately
+        cue.classList.add('is-expanded');
+        
+        // Force the animation with direct styles for immediate effect
+        mouse.style.transform = 'scaleX(11.8) scaleY(1.1)';
+        mouse.style.opacity = '0';
+        mouse.style.transition = 'transform 0.28s ease, opacity 0.28s ease';
+        
+        pillNav.style.opacity = '1';
+        pillNav.style.transform = 'none';
+        pillNav.style.transition = 'opacity 0.28s ease, transform 0.28s ease';
+        
+        cue.style.pointerEvents = 'auto';
+        
+        console.log('✅ Animation triggered successfully!');
+      }
+      
+      // Remove scroll listener immediately
+      window.removeEventListener("scroll", checkScroll);
+    };
+
+    // Simple scroll position check - triggers immediately
+    const checkScroll = () => {
+      if (!enabled || expanded) return;
+      
+      const scrollPosition = window.scrollY;
+      const triggerPoint = 600; // pixels from top - adjust this as needed
+      
+      // Trigger IMMEDIATELY when scroll position is reached
+      if (scrollPosition >= triggerPoint) {
+        console.log(`🚀 TRIGGER HIT! Scroll: ${scrollPosition}px >= ${triggerPoint}px`);
+        morphToPill();
+      }
+    };
+
+    if (expandOnAnyScroll) {
+      console.log('✨ Adding immediate scroll trigger at 600px');
+      window.addEventListener("scroll", checkScroll, { passive: true });
+    }
+
+    // Clean API (optional)
+    return {
+      expand: morphToPill,
+      destroy() {
+        window.removeEventListener("scroll", checkScroll);
+        window.removeEventListener("clarq:finished", enableExpand);
+      }
+    };
+  }
+
+  // Initialize scroll cue
+  console.log('About to initialize scroll cue');
+  const scrollCueResult = initScrollCue({ clarqSelector: "#brand" });
+  console.log('Scroll cue initialized, result:', scrollCueResult);
 })();

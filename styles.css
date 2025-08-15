@@ -15,13 +15,19 @@
 }
 
 html,body{height:100%; overflow-x:hidden}
-/* Hide scrollbar but keep scroll functionality */
-html{ 
-  scrollbar-width: none; /* Firefox */
-  -ms-overflow-style: none; /* Internet Explorer 10+ */
+
+/* Hide scrollbar but keep scrolling - comprehensive cross-browser solution */
+.hide-scrollbar,
+html,
+body {
+  overflow: auto;               /* Keep scroll functionality */
+  -ms-overflow-style: none;     /* IE/old Edge */
+  scrollbar-width: none;        /* Firefox */
 }
-html::-webkit-scrollbar { 
-  display: none; /* Safari and Chrome */
+.hide-scrollbar::-webkit-scrollbar,
+html::-webkit-scrollbar,
+body::-webkit-scrollbar { 
+  display: none;                /* Chrome/Edge/Safari */
 }
 
 body{
@@ -52,11 +58,30 @@ body.theme-dark{ --bg:#111; --ink:#ffffff }
 }
 .intro.started .start-hint{opacity:0; transform:translateY(4px)}
 
+.location-text{
+  position:fixed; top:50px; right:50px; z-index:11;
+  font-weight:500; font-size:clamp(12px,1.2vw,14px); 
+  opacity:0; transform:translateY(10px);
+  transition:opacity .6s ease, transform .6s ease, color .35s linear;
+  background:transparent !important; background-color:transparent !important;
+  color: var(--ink);
+}
+.intro.started .location-text{
+  animation:fadeInLocation .6s ease .2s forwards;
+}
+
+@keyframes fadeInLocation{
+  from{opacity:0; transform:translateY(10px)}
+  to{opacity:1; transform:translateY(0)}
+}
+
+/* Removed keyframes - using transition instead for more reliable behavior */
+
 /* CLARQ letters animate; we keep the SAME node and compensate any subpixel delta via --handoff-dx */
 .brand{
   position:fixed; top:50%; left:50%;
   transform: translate(-50%, -50%) translateX(var(--handoff-dx));
-  font-size:clamp(64px,20vw,26vw); line-height:1.1; font-weight:900; letter-spacing:-0.04em;
+  font-size:clamp(64px,20vw,26vw); line-height:1.1; font-weight:600; letter-spacing:-0.12em;
   pointer-events:none; will-change:transform; width:100vw; text-align:center;
 }
 .brand-clip{display:block; overflow:hidden; height:0; white-space:nowrap; width:100vw; text-align:center;}
@@ -64,35 +89,9 @@ body.theme-dark{ --bg:#111; --ink:#ffffff }
 
 @keyframes rise{from{transform:translateY(100%)} to{transform:translateY(0)}}
 @keyframes clipOpen{from{height:0} to{height:var(--revealH)}}
-@keyframes fadeInScroll{from{opacity:0} to{opacity:0.6}}
-@keyframes scroll{
-  0%, 20% { transform: translateX(-50%) translateY(0); }
-  40%, 60% { transform: translateX(-50%) translateY(-8px); }
-  80%, 100% { transform: translateX(-50%) translateY(0); }
-}
 .intro.started .ch{animation:rise 800ms cubic-bezier(.2,.7,.2,1) forwards; animation-delay:calc(var(--i)*var(--stagger))}
 .intro.started .brand-clip{animation:clipOpen 900ms cubic-bezier(.2,.7,.2,1) forwards}
 
-.scroll-hint{
-  position:fixed; bottom:8vh; left:50%;
-  width:24px; height:40px;
-  transform:translateX(-50%) scaleX(1);
-  transform-origin:center;
-  border:1px solid var(--ink);
-  border-radius:12px;
-  opacity:0; pointer-events:none;
-  will-change:transform;
-}
-.scroll-hint.pill{ height:40px; border-radius:20px; }
-  .intro.started .scroll-hint{ animation:fadeInScroll .4s ease .2s forwards; opacity:.6 }
-.scroll-hint::after{
-  content:""; position:absolute; top:6px; left:50%; transform:translateX(-50%);
-  width:1px; height:10px; background:var(--ink); border-radius:.5px;
-  animation:scroll 1.8s ease-in-out infinite;
-  transition:opacity .3s ease;
-}
-.scroll-hint.pill::after{ opacity:0; }
-  
 /* Page content */
 .content-section{
   min-height:60vh; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:2rem 2rem 50vh 2rem; background:var(--bg)
@@ -103,7 +102,6 @@ body.theme-dark{ --bg:#111; --ink:#ffffff }
 @media (prefers-reduced-motion:reduce){
   .intro.started .ch{animation:none; transform:translateY(0)}
   .intro.started .brand-clip{animation:none; height:var(--revealH)}
-  .scroll-hint::after{animation:none}
 }
 
 /* Force-unify backgrounds and text across typical layout wrappers to prevent blocky fades */
@@ -412,6 +410,131 @@ html, body, #__next, main, header, footer, section, article, aside, div{
   .error-message {
     transition: none;
     transform: none;
+  }
+}
+
+/* ===== SCROLL CUE STYLES ===== */
+
+#scrollCueSection { 
+  position: relative;
+  background: transparent !important;
+  /* Ensure no background on parent container */
+}
+
+/* fixed to bottom-center of the section */
+#scrollCueSection #scrollCue {
+  position: fixed;
+  left: 50%;
+  bottom: 6vh;
+  z-index: 40;
+  pointer-events: none;  /* becomes auto after expand */
+  opacity: 0;
+  transform: translateX(-50%) translateY(10px);
+  transition: opacity .35s linear, transform .35s linear;
+  background: transparent !important;
+  /* Ensure no background appears */
+}
+
+/* Show on start - matches "BASED IN TORONTO" fade timing */
+#scrollCueSection #scrollCue.fade-in {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+  transition: opacity .6s ease .2s, transform .6s ease .2s;
+  background: transparent !important;
+  /* Ensure transparent during fade-in too */
+}
+
+/* Mouse look - uses CSS custom properties for color transitions */
+#scrollCueSection .mouse {
+  width: 28px;
+  height: 44px;
+  border: 2px solid rgba(var(--ink-rgb, 17, 17, 17), 0.7);
+  border-radius: 16px;
+  display: grid;
+  place-items: start center;
+  background: transparent !important;
+  /* Aggressively remove any backgrounds */
+  background-color: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  transition: transform .28s ease, opacity .2s ease, border-color .35s linear;
+}
+
+#scrollCueSection .wheel {
+  display: block;
+  width: 2px;
+  height: 12px;
+  background: rgba(var(--ink-rgb, 17, 17, 17), 0.85);
+  border-radius: 2px;
+  margin-top: 8px;
+  animation: wheelMove 1.3s ease-out infinite;
+  opacity: .95;
+  transition: background-color .35s linear;
+}
+
+/* Wheel anim: top -> ~60% -> fade */
+@keyframes wheelMove {
+  0%   { transform: translateY(0);    opacity: .95; }
+  70%  { transform: translateY(14px); opacity: .95; }
+  100% { transform: translateY(14px); opacity: 0; }
+}
+
+/* Pill nav (hidden initially) */
+#scrollCueSection .pillNav {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  height: 48px;
+  padding: 0 22px;
+  border-radius: 9999px;
+  background: rgba(var(--ink-rgb, 255, 255, 255), 0.06);
+  border: 1px solid rgba(var(--ink-rgb, 255, 255, 255), 0.1);
+  opacity: 0;
+  transform: scale(.6);
+  transition: opacity .18s ease, transform .28s ease, background-color .35s linear, border-color .35s linear;
+  pointer-events: none;
+}
+
+#scrollCueSection .pillNav a {
+  font-size: 12px;
+  letter-spacing: .12em;
+  color: rgba(var(--ink-rgb, 255, 255, 255), 0.7);
+  text-decoration: none;
+  user-select: none;
+  transition: color .35s linear;
+}
+
+/* Expanded state */
+#scrollCueSection #scrollCue.is-expanded {
+  pointer-events: auto;
+}
+
+#scrollCueSection #scrollCue.is-expanded .mouse {
+  transform: scaleX(11.8) scaleY(1.1);   /* morph illusion */
+  opacity: 0;                             /* fade mouse out as pill fades in */
+}
+
+#scrollCueSection #scrollCue.is-expanded .pillNav {
+  opacity: 1;
+  transform: none;
+}
+
+/* Reduced motion: no animation */
+@media (prefers-reduced-motion: reduce) {
+  #scrollCueSection .wheel { 
+    animation: none; 
+  }
+  #scrollCueSection .mouse,
+  #scrollCueSection .pillNav { 
+    transition: none; 
+  }
+  .intro.started #scrollCueSection #scrollCue {
+    animation: none;
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
   }
 }
 

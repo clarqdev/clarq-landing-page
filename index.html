@@ -5,79 +5,13 @@
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>CLARQ</title>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;900&display=swap');
-    :root { --bg:#F4EEE6; --ink:#111; --revealH:0.9em; --stagger:90ms; --handoff-dx:0px; }
-
-    html,body{height:100%; overflow-x:hidden}
-    /* Keep layout width stable so scrollbar appearance doesn't shift centering */
-    html{ scrollbar-gutter: stable both-edges; }
-
-    body{
-      margin:0; background:var(--bg); color:var(--ink);
-      font-family:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,"Apple Color Emoji","Segoe UI Emoji"
-    }
-
-    /* INTRO starts as a fixed overlay; becomes a normal section on handoff */
-    .intro{
-      position:fixed; inset:0; z-index:10; background:var(--bg);
-      display:grid; place-items:center; cursor:pointer; width:100vw;
-    }
-    .intro-content{ display:flex; flex-direction:column; align-items:center; gap:6px; }
-
-    .start-hint{
-      font-weight:600; font-size:clamp(9px,1vw,11px); text-transform:uppercase; line-height:1;
-      letter-spacing:-0.02em; opacity:.9; transition:opacity .2s ease, transform .2s ease
-    }
-    .intro.started .start-hint{opacity:0; transform:translateY(4px)}
-
-    /* CLARQ letters animate; we keep the SAME node and compensate any subpixel delta via --handoff-dx */
-    .brand{
-      position:fixed; top:50%; left:50%;
-      transform: translate(-50%, -50%) translateX(var(--handoff-dx));
-      font-size:clamp(64px,20vw,26vw); line-height:1; font-weight:900; letter-spacing:-0.02em;
-      pointer-events:none; will-change:transform;
-    }
-    .brand-clip{display:block; overflow:hidden; height:0; white-space:nowrap}
-    .ch{display:inline-block; transform:translateY(100%); will-change:transform}
-
-    @keyframes rise{from{transform:translateY(100%)} to{transform:translateY(0)}}
-    @keyframes clipOpen{from{height:0} to{height:var(--revealH)}}
-    .intro.started .ch{animation:rise 800ms cubic-bezier(.2,.7,.2,1) forwards; animation-delay:calc(var(--i)*var(--stagger))}
-    .intro.started .brand-clip{animation:clipOpen 900ms cubic-bezier(.2,.7,.2,1) forwards}
-
-    .scroll-hint{
-      position:fixed; bottom:8vh; left:50%; transform:translateX(-50%);
-      width:24px; height:40px; border:1px solid var(--ink); border-radius:12px; opacity:0; pointer-events:none
-    }
-    .intro.started .scroll-hint{animation:fadeInScroll .4s ease .8s forwards}
-    .scroll-hint::after{
-      content:""; position:absolute; top:6px; left:50%; transform:translateX(-50%);
-      width:1px; height:10px; background:var(--ink); border-radius:.5px; animation:scroll 1.8s ease-in-out infinite
-    }
-    @keyframes fadeInScroll{to{opacity:.6}}
-    @keyframes scroll{
-      0%{transform:translateX(-50%) translateY(0); opacity:0}
-      10%{opacity:1}
-      90%{transform:translateX(-50%) translateY(14px); opacity:1}
-      100%{transform:translateX(-50%) translateY(16px); opacity:0}
-    }
-
-    /* Page content */
-    .content-section{
-      min-height:100vh; display:flex; align-items:center; justify-content:center; padding:2rem; background:var(--bg)
-    }
-    .tagline{text-align:center}
-    .tagline .line{font-weight:600; font-size:clamp(32px,6vw,64px); line-height:1.1; margin:0}
-
-    @media (prefers-reduced-motion:reduce){
-      .intro.started .ch{animation:none; transform:translateY(0)}
-      .intro.started .brand-clip{animation:none; height:var(--revealH)}
-      .scroll-hint::after{animation:none}
-    }
-  </style>
+@import url('https://fonts.googleapis.com/css2?family=Arimo:ital,wght@0,400..700;1,400..700&family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=IBM+Plex+Sans:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Jost:ital,wght@0,100..900;1,100..900&family=Mozilla+Text:wght@200..700&family=Noto+Sans:ital,wght@0,100..900;1,100..900&family=Outfit:wght@100..900&family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap');
+</style>
+  <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
   <!-- INTRO -->
+  <div id="invert-veil" aria-hidden="true"></div>
   <div class="intro" id="intro" aria-label="Intro screen">
     <div class="intro-content">
       <div class="brand" id="brand" aria-hidden="true">
@@ -101,73 +35,62 @@
     <div class="tagline">
       <div class="line">revolutionize</div>
       <div class="line">the way</div>
-      <div class="line">you prompt</div>
+      <div class="line">you prompt.</div>
     </div>
+
+    <!-- ChatGPT Section -->
+    <section id="chatgpt-section" aria-label="Email signup">
+      <h1>Sign up for waitlist?</h1>
+
+      <form id="signupForm" novalidate>
+        <div class="prompt-row" data-state="idle">
+          <!-- Plus icon on far left -->
+          <button type="button" class="icon-btn" aria-label="Add">
+            <svg viewBox="0 0 24 24" width="20" height="20" 
+                 fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M12 5v14M5 12h14" stroke-linecap="round"/>
+            </svg>
+          </button>
+
+          <input
+            id="emailInput"
+            class="prompt-input"
+            type="email"
+            placeholder="Enter your email"
+            aria-label="Enter your email address"
+            autocomplete="new-password"
+            data-lpignore="true"
+            data-form-type="other"
+            required
+          />
+
+          <!-- Right side icons: microphone next to waveform -->
+          <button type="button" class="icon-btn" aria-label="Voice input">
+            <svg viewBox="0 0 256 256" width="20" height="20" 
+                 fill="currentColor" aria-hidden="true">
+              <path d="M128,176a48.05,48.05,0,0,0,48-48V64a48,48,0,0,0-96,0v64A48.05,48.05,0,0,0,128,176ZM96,64a32,32,0,0,1,64,0v64a32,32,0,0,1-64,0Zm40,143.6V240a8,8,0,0,1-16,0V207.6A80.11,80.11,0,0,1,48,128a8,8,0,0,1,16,0,64,64,0,0,0,128,0,8,8,0,0,1,16,0A80.11,80.11,0,0,1,136,207.6Z"/>
+            </svg>
+          </button>
+
+          <button type="button" class="icon-btn icon-btn--with-bg" aria-label="Audio levels">
+            <svg viewBox="0 0 256 256" width="20" height="20" 
+                 fill="currentColor" aria-hidden="true">
+              <path d="M56,96v64a8,8,0,0,1-16,0V96a8,8,0,0,1,16,0ZM88,24a8,8,0,0,0-8,8V224a8,8,0,0,0,16,0V32A8,8,0,0,0,88,24Zm40,32a8,8,0,0,0-8,8V192a8,8,0,0,0,16,0V64A8,8,0,0,0,128,56Zm40,32a8,8,0,0,0-8,8v64a8,8,0,0,0,16,0V96A8,8,0,0,0,168,88Zm40-16a8,8,0,0,0-8,8v96a8,8,0,0,0,16,0V80A8,0,0,0,208,72Z"/>
+            </svg>
+          </button>
+        </div>
+        
+        <!-- Error message area -->
+        <div id="emailError" class="error-message" role="alert" aria-hidden="true"></div>
+      </form>
+
+      <!-- Response area for ChatGPT-style animations -->
+      <div id="responseArea" class="response-area" role="status" aria-live="polite" aria-atomic="true"></div>
+    </section>
   </div>
-  <div style="height:100vh;"></div>
 
-  <script>
-    (function(){
-      const intro = document.getElementById('intro');
-      const brand = document.getElementById('brand');
-      const scrollHint = document.querySelector('.scroll-hint');
-
-      let handedOff = false;
-
-      function centerX(rect){ return rect.left + rect.width / 2; }
-
-      // Seamless handoff with pixel-perfect compensation:
-      // 1) Measure brand center in viewport coords.
-      // 2) Demote intro to normal section and switch brand to absolute.
-      // 3) Measure new center and set --handoff-dx so the visual position
-      //    (every letter) stays exactly where the animation ended.
-      function handOffToSection(){
-        if (handedOff) return;
-        handedOff = true;
-
-        const before = brand.getBoundingClientRect();
-        const beforeCx = centerX(before);
-
-        // Demote overlay to a 100vh in-flow section
-        intro.style.position = 'relative';
-        intro.style.inset = '';
-        intro.style.height = '100vh';
-        intro.style.background = 'transparent';
-        intro.style.cursor = 'default';
-        intro.style.zIndex = '0';
-        intro.style.pointerEvents = 'none';
-        intro.style.width = '100vw'; // match fixed phase width
-
-        // Switch brand to absolute inside intro (same top/left)
-        brand.style.position = 'absolute';
-        brand.style.top = '50%';
-        brand.style.left = '50%';
-
-        // Next frame: measure and compensate any delta
-        requestAnimationFrame(()=>{
-          const after = brand.getBoundingClientRect();
-          const afterCx = centerX(after);
-          const dx = Math.round((beforeCx - afterCx) * 1000) / 1000; // subpixel-precise
-          brand.style.setProperty('--handoff-dx', dx + 'px');
-
-          // Optional: hide the scroll hint
-          if (scrollHint) scrollHint.style.opacity = '0';
-        });
-      }
-
-      function startExperience(){
-        intro.classList.add('started');
-        setTimeout(()=>{ if (scrollHint) scrollHint.style.opacity = 0.6; }, 800);
-        setTimeout(handOffToSection, 1100);
-      }
-
-      function onFirstScroll(){
-        if (window.scrollY > 8) handOffToSection();
-      }
-
-      intro.addEventListener('click', startExperience, {passive:true});
-      window.addEventListener('scroll', onFirstScroll, {passive:true});
-    })();
-  </script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/ScrollTrigger.min.js"></script>
+  <script src="script.js"></script>
 </body>
 </html>

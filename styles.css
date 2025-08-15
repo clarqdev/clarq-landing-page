@@ -1,0 +1,417 @@
+:root { 
+  --bg:#e4e4e4; --ink:#111; --revealH:1.1em; --stagger:90ms; --handoff-dx:0px;
+  
+  /* ChatGPT section variables */
+  --ref-w: 815px;
+  --ref-h: 192px;
+  --pill-w: 800px;
+  --pill-h: 40px;
+  --gap: 38px;
+  --gpt-bg: #4b4b4b;
+  --gpt-input: #303030;    /* Light blue! */
+  --gpt-text: #EDEDED;
+  --gpt-muted: #B3B3B3;
+  --gpt-border: #3A3A3A;
+}
+
+html,body{height:100%; overflow-x:hidden}
+/* Hide scrollbar but keep scroll functionality */
+html{ 
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* Internet Explorer 10+ */
+}
+html::-webkit-scrollbar { 
+  display: none; /* Safari and Chrome */
+}
+
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,"Apple Color Emoji","Segoe UI Emoji"
+  ;transition: background-color .5s ease, color .5s ease
+}
+
+/* Full-page blending overlay that smoothly inverts the scene */
+#invert-veil{
+  position:fixed; inset:0; background:#000; pointer-events:none;
+  opacity:0; transition:opacity .6s ease; z-index:9999; display:none;
+}
+
+/* Dark theme toggled by scroll only */
+body.theme-dark{ --bg:#111; --ink:#ffffff }
+
+/* INTRO starts as a fixed overlay; becomes a normal section on handoff */
+.intro{
+  position:fixed; inset:0; z-index:10; background:var(--bg);
+  display:grid; place-items:center; cursor:pointer; width:100vw;
+}
+.intro-content{ display:flex; flex-direction:column; align-items:center; gap:6px; }
+
+.start-hint{
+  font-weight:600; font-size:clamp(9px,1vw,11px); text-transform:uppercase; line-height:1;
+  letter-spacing:-0.02em; opacity:.9; transition:opacity .2s ease, transform .2s ease
+}
+.intro.started .start-hint{opacity:0; transform:translateY(4px)}
+
+/* CLARQ letters animate; we keep the SAME node and compensate any subpixel delta via --handoff-dx */
+.brand{
+  position:fixed; top:50%; left:50%;
+  transform: translate(-50%, -50%) translateX(var(--handoff-dx));
+  font-size:clamp(64px,20vw,26vw); line-height:1.1; font-weight:900; letter-spacing:-0.04em;
+  pointer-events:none; will-change:transform; width:100vw; text-align:center;
+}
+.brand-clip{display:block; overflow:hidden; height:0; white-space:nowrap; width:100vw; text-align:center;}
+.ch{display:inline-block; transform:translateY(100%); will-change:transform}
+
+@keyframes rise{from{transform:translateY(100%)} to{transform:translateY(0)}}
+@keyframes clipOpen{from{height:0} to{height:var(--revealH)}}
+@keyframes fadeInScroll{from{opacity:0} to{opacity:0.6}}
+@keyframes scroll{
+  0%, 20% { transform: translateX(-50%) translateY(0); }
+  40%, 60% { transform: translateX(-50%) translateY(-8px); }
+  80%, 100% { transform: translateX(-50%) translateY(0); }
+}
+.intro.started .ch{animation:rise 800ms cubic-bezier(.2,.7,.2,1) forwards; animation-delay:calc(var(--i)*var(--stagger))}
+.intro.started .brand-clip{animation:clipOpen 900ms cubic-bezier(.2,.7,.2,1) forwards}
+
+.scroll-hint{
+  position:fixed; bottom:8vh; left:50%;
+  width:24px; height:40px;
+  transform:translateX(-50%) scaleX(1);
+  transform-origin:center;
+  border:1px solid var(--ink);
+  border-radius:12px;
+  opacity:0; pointer-events:none;
+  will-change:transform;
+}
+.scroll-hint.pill{ height:40px; border-radius:20px; }
+  .intro.started .scroll-hint{ animation:fadeInScroll .4s ease .2s forwards; opacity:.6 }
+.scroll-hint::after{
+  content:""; position:absolute; top:6px; left:50%; transform:translateX(-50%);
+  width:1px; height:10px; background:var(--ink); border-radius:.5px;
+  animation:scroll 1.8s ease-in-out infinite;
+  transition:opacity .3s ease;
+}
+.scroll-hint.pill::after{ opacity:0; }
+  
+/* Page content */
+.content-section{
+  min-height:60vh; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:2rem 2rem 50vh 2rem; background:var(--bg)
+}
+.tagline{text-align:center}
+.tagline .line{font-weight:600; font-size:clamp(48px,10vw,120px); line-height:1.1; margin:0}
+
+@media (prefers-reduced-motion:reduce){
+  .intro.started .ch{animation:none; transform:translateY(0)}
+  .intro.started .brand-clip{animation:none; height:var(--revealH)}
+  .scroll-hint::after{animation:none}
+}
+
+/* Force-unify backgrounds and text across typical layout wrappers to prevent blocky fades */
+html, body, #__next, main, header, footer, section, article, aside, div{
+  background-color: var(--bg) !important;
+  color: var(--ink) !important;
+  transition: background-color .35s linear, color .35s linear;
+}
+
+/* ChatGPT section styling */
+#chatgpt-section {
+  width: var(--ref-w) !important;
+  height: var(--ref-h) !important;
+  background: var(--gpt-bg);
+  color: var(--gpt-text);
+  text-align: center;
+  margin: 25rem auto 0 auto !important;
+  padding: 0 !important;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  font-family: 'Noto Sans', 'Inter', 'IBM Plex Sans', 'DM Sans', 'Arimo', 'Jost', 'Outfit', 'Mozilla Text', 'Playfair Display', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  
+  /* Responsive scaling while maintaining exact proportions */
+  transform-origin: center top;
+  --scale-factor: min(1, calc(100vw / var(--ref-w)));
+  transform: scale(var(--scale-factor));
+}
+
+@media (max-width: 815px) {
+  #chatgpt-section {
+    margin: calc(25rem * var(--scale-factor)) auto 0 auto;
+  }
+}
+
+#chatgpt-section h1 {
+  font-size: 30px;
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: 0;
+  color: var(--gpt-text);
+  margin: 0 0 var(--gap) 0;
+  font-family: inherit;
+}
+
+/* Prompt row - the main pill shape */
+#chatgpt-section .prompt-row {
+  background: var(--gpt-input) !important;    /* Add !important */
+  border: 1px solid var(--gpt-border);
+  border-radius: 28px;                 /* Much more curved - full pill shape */
+  padding: 8px 16px;                   /* Adjust padding for contained icons */
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: var(--pill-w);
+  height: var(--pill-h);
+}
+
+/* Input blends seamlessly into pill */
+#chatgpt-section .prompt-input {
+  flex: 1 1 auto;
+  background: transparent;              
+  color: var(--gpt-text);
+  border: none;                        
+  border-radius: 0;                    
+  padding: 8px;                        
+  outline: none !important;            /* Remove all outlines */
+  caret-color: var(--gpt-text);
+  font-size: 16px;
+  line-height: 1.4;
+  font-family: inherit;
+}
+
+/* Ensure no outline on focus either */
+#chatgpt-section .prompt-input:focus {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+/* AGGRESSIVE AUTOFILL REMOVAL - ALL BROWSERS */
+#chatgpt-section .prompt-input:-webkit-autofill,
+#chatgpt-section .prompt-input:-webkit-autofill:hover,
+#chatgpt-section .prompt-input:-webkit-autofill:focus,
+#chatgpt-section .prompt-input:-webkit-autofill:active,
+#chatgpt-section .prompt-input:-webkit-autofill:valid,
+#chatgpt-section .prompt-input:-webkit-autofill:invalid {
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  -webkit-box-shadow: 0 0 0 1000px transparent inset !important;
+  box-shadow: 0 0 0 1000px transparent inset !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  background-attachment: scroll !important;
+  color: var(--gpt-text) !important;
+  -webkit-text-fill-color: var(--gpt-text) !important;
+  caret-color: var(--gpt-text) !important;
+  transition: background-color 5000s ease-in-out 0s !important;
+  -webkit-transition: background-color 5000s ease-in-out 0s !important;
+  filter: none !important;
+}
+
+/* Remove autofill buttons and icons */
+#chatgpt-section .prompt-input::-webkit-contacts-auto-fill-button,
+#chatgpt-section .prompt-input::-webkit-credentials-auto-fill-button {
+  visibility: hidden !important;
+  display: none !important;
+  pointer-events: none !important;
+  height: 0 !important;
+  width: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  position: absolute !important;
+  right: -1000px !important;
+}
+
+/* Firefox autofill removal */
+#chatgpt-section .prompt-input:-moz-autofill,
+#chatgpt-section .prompt-input:-moz-autofill:hover,
+#chatgpt-section .prompt-input:-moz-autofill:focus {
+  background-color: transparent !important;
+  background-image: none !important;
+  color: var(--gpt-text) !important;
+  box-shadow: none !important;
+}
+
+/* Edge/IE autofill removal */
+#chatgpt-section .prompt-input:-ms-input-placeholder {
+  background-color: transparent !important;
+  color: var(--gpt-muted) !important;
+}
+
+/* Additional aggressive overrides */
+#chatgpt-section .prompt-input {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  -webkit-background-clip: initial !important;
+  background-clip: initial !important;
+}
+
+/* Placeholder color */
+#chatgpt-section .prompt-input::placeholder {
+  color: var(--gpt-muted);
+}
+
+/* No focus state on the pill */
+#chatgpt-section .prompt-row:focus-within {
+  border-color: var(--gpt-border);     /* Keep original border */
+  box-shadow: none;                    /* Remove focus shadow */
+}
+
+/* New icon button styling */
+#chatgpt-section .icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: #FFFFFF;                      /* Pure white icons */
+  cursor: pointer;
+  transition: opacity .15s ease;
+}
+
+#chatgpt-section .icon-btn:hover { 
+  opacity: .9; 
+}
+
+#chatgpt-section .icon-btn:focus { 
+  outline: none; 
+}
+
+/* SVG inherits color from parent - works with both fill and stroke */
+#chatgpt-section .icon-btn svg {
+  fill: currentColor !important;       /* For filled icons like yours */
+  stroke: currentColor;                /* For stroked icons */
+}
+
+/* Light grey circular background for specific icons */
+#chatgpt-section .icon-btn--with-bg {
+  background: rgba(255, 255, 255, 0.1) !important;  /* Light grey circle */
+}
+
+#chatgpt-section .icon-btn--with-bg:hover {
+  background: rgba(255, 255, 255, 0.15) !important; /* Slightly lighter on hover */
+}
+
+
+
+/* ===== EMAIL SIGNUP ANIMATIONS & STYLES ===== */
+
+/* Error message styling */
+.error-message {
+  margin-top: 8px;
+  padding: 8px 16px;
+  color: #ff6b6b;
+  font-size: 14px;
+  line-height: 1.4;
+  border-radius: 6px;
+  background: rgba(255, 107, 107, 0.1);
+  border: 1px solid rgba(255, 107, 107, 0.2);
+  opacity: 0;
+  transform: translateY(-10px);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  max-width: var(--pill-w);
+}
+
+.error-message.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Response area styling */
+.response-area {
+  margin-top: 16px;
+  min-height: 40px;
+  max-width: var(--pill-w);
+}
+
+/* Pulsating dot animation */
+.pulse-dot {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--gpt-text);
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+.pulse-dot::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  background: var(--gpt-text);
+  border-radius: 50%;
+  animation: pulseAnimation 1.4s ease-in-out infinite;
+}
+
+@keyframes pulseAnimation {
+  0%, 100% {
+    opacity: 0.3;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.2);
+  }
+}
+
+/* Typewriter response styling */
+.response-message {
+  color: var(--gpt-text);
+  font-size: 16px;
+  line-height: 1.4;
+  font-family: inherit;
+}
+
+.response-message::after {
+  content: '|';
+  animation: blinkCursor 1s infinite;
+  margin-left: 1px;
+}
+
+.response-message.typing-complete::after {
+  display: none;
+}
+
+@keyframes blinkCursor {
+  0%, 50% { opacity: 1; }
+  51%, 100% { opacity: 0; }
+}
+
+/* Submitting state */
+.prompt-row[data-state="submitting"] .prompt-input {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.prompt-row[data-state="submitting"] .icon-btn {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+/* Respect users who prefer less motion */
+@media (prefers-reduced-motion: reduce) {
+  * { 
+    transition: none !important; 
+    animation: none !important; 
+  }
+  
+  .pulse-dot::before {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+  
+  .response-message::after {
+    animation: none;
+  }
+  
+  .error-message {
+    transition: none;
+    transform: none;
+  }
+}
+

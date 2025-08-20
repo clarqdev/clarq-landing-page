@@ -18,37 +18,7 @@
   const SECOND_START_R = 0, SECOND_START_G = 0, SECOND_START_B = 0;  // Start from black
   const SECOND_END_R = 33, SECOND_END_G = 33, SECOND_END_B = 33;    // Dark charcoal gray
   const SECOND_START_INK = 255, SECOND_END_INK = 255;               // Keep text white
-  let colorRafScheduled = false;
-  function getScrollY(){
-    return window.scrollY || window.pageYOffset || document.scrollingElement?.scrollTop || document.documentElement.scrollTop || document.body.scrollTop || 0;
-  }
 
-  function scheduleColorUpdate(){
-    if (colorRafScheduled) return;
-    colorRafScheduled = true;
-    requestAnimationFrame(()=>{
-      colorRafScheduled = false;
-      const denom = Math.max(1, window.innerHeight * 0.08);
-      const t = Math.min(1, Math.max(0, getScrollY() / denom));
-      const bgR = Math.round(START_BG_R + (END_BG_R - START_BG_R) * t);
-      const bgG = Math.round(START_BG_G + (END_BG_G - START_BG_G) * t);
-      const bgB = Math.round(START_BG_B + (END_BG_B - START_BG_B) * t);
-      const bgColor = `rgb(${bgR}, ${bgG}, ${bgB})`;
-      const fg = Math.round(START_INK + (END_INK - START_INK) * t);
-      const fgColor = `rgb(${fg}, ${fg}, ${fg})`;
-      // Update CSS vars FIRST so wrappers reading vars repaint together
-      document.documentElement.style.setProperty('--bg', bgColor);
-      document.documentElement.style.setProperty('--ink', fgColor);
-      document.documentElement.style.setProperty('--ink-rgb', `${fg}, ${fg}, ${fg}`);
-      // Then apply to html/body as a fallback
-      document.documentElement.style.backgroundColor = bgColor;
-      document.documentElement.style.color = fgColor;
-      document.body.style.backgroundColor = bgColor;
-      document.body.style.color = fgColor;
-      // No veil during RGB path
-      if (veil) veil.style.display = 'none';
-    });
-  }
 
   // GSAP-driven scroll expansion (initialized after start)
 
@@ -114,36 +84,32 @@
     if (!started && window.scrollY > 0) startExperience();
     // Handle first scroll for handoff
     if (window.scrollY > 8) handOffToSection();
-
-    // Schedule smooth color update based on total scroll progress
-    scheduleColorUpdate();
   }
 
 
-  // Initialize color inversion via GSAP ScrollTrigger so it works with smooth-scroll libs
+  // First color transition - Light Grey → Black
   function initGsapColor(){
     if (!window.gsap || !window.ScrollTrigger) return;
     gsap.registerPlugin(ScrollTrigger);
-
-    // Use a symmetric timeline so up/down have identical distances and easing
-    const distance = () => window.innerHeight * 0.08; // 8% of viewport both ways (shorter)
-
+    
     const tl = gsap.timeline({
       defaults: { ease: 'none' },
       scrollTrigger: {
         trigger: document.documentElement,
         start: 'top top',
-        end: () => '+=' + distance(),
-        scrub: 0.1, // slight smoothing, symmetric up/down
+        end: () => '+=' + (window.innerHeight * 0.08), // 8% of viewport for transition
+        scrub: 0.1,
         invalidateOnRefresh: true,
         onUpdate: (self) => {
           const t = self.progress;
           const bgR = Math.round(START_BG_R + (END_BG_R - START_BG_R) * t);
-          const bgG = Math.round(START_BG_G + (END_BG_G - START_BG_G) * t);  
+          const bgG = Math.round(START_BG_G + (END_BG_G - START_BG_G) * t);
           const bgB = Math.round(START_BG_B + (END_BG_B - START_BG_B) * t);
-          const bgColor = `rgb(${bgR}, ${bgG}, ${bgB})`;
           const fg = Math.round(START_INK + (END_INK - START_INK) * t);
+          
+          const bgColor = `rgb(${bgR}, ${bgG}, ${bgB})`;
           const fgColor = `rgb(${fg}, ${fg}, ${fg})`;
+          
           document.documentElement.style.setProperty('--bg', bgColor);
           document.documentElement.style.setProperty('--ink', fgColor);
           document.documentElement.style.setProperty('--ink-rgb', `${fg}, ${fg}, ${fg}`);
@@ -154,7 +120,7 @@
         }
       }
     });
-    // drive via dummy value, we only read self.progress for veil
+    
     tl.to({}, { duration: 1 });
   }
 
@@ -166,8 +132,8 @@
       defaults: { ease: 'none' },
       scrollTrigger: {
         trigger: document.documentElement,
-        start: () => window.innerHeight * 0.75,  // Start at 50% of viewport scroll
-        end: () => '+=' + (window.innerHeight * 0.3), // 30% of viewport for transition
+        start: () => window.innerHeight * 0.95, 
+        end: () => '+=' + (window.innerHeight * 0.3), 
         scrub: 0.1,
         invalidateOnRefresh: true,
         onUpdate: (self) => {
@@ -573,4 +539,85 @@
   console.log('About to initialize scroll cue');
   const scrollCueResult = initScrollCue({ clarqSelector: "#brand" });
   console.log('Scroll cue initialized, result:', scrollCueResult);
+
+  // ---- Scroll Cue Fade-Out Controller ----
+  (function initScrollCueFadeOut() {
+    const cue = document.querySelector('#scrollCue');
+    if (!cue) return;
+
+    // CONFIG: tweak as needed
+    const cfg = {
+      useSentinel: true,                    // use a precise trigger if available
+      sentinelSelector: '#chatgpt-section', // default to signup section which exists
+      thresholdPx: 200,                     // absolute distance fallback (trigger early)
+      thresholdPctOfVh: 0.35,               // relative distance fallback (35% of viewport height)
+      docProgress: 0.10,                    // also fade once 10% of document has been scrolled
+      lockOnce: true                        // keep hidden after first fade-out by default
+    };
+
+    let locked = false;
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const fadeOut = () => {
+      if (locked && cfg.lockOnce) return;
+      cue.classList.add('fade-out');
+      cue.style.pointerEvents = 'none';
+      if (cfg.lockOnce) {
+        locked = true;
+        teardown();
+      }
+    };
+
+    const fadeInIfAllowed = () => {
+      if (cfg.lockOnce && locked) return;
+      cue.classList.remove('fade-out');
+    };
+
+    // Scroll threshold fallback (works without sentinel)
+    const onScrollCheck = () => {
+      const vh = window.innerHeight || 0;
+      const doc = document.documentElement;
+      const maxScroll = Math.max(0, doc.scrollHeight - vh);
+      const progress = maxScroll > 0 ? (window.scrollY / maxScroll) : 0;
+      // Trigger as soon as either threshold is met (whichever comes first)
+      const pxOrVhThreshold = Math.min(cfg.thresholdPx, cfg.thresholdPctOfVh * vh);
+      if (window.scrollY >= pxOrVhThreshold || progress >= cfg.docProgress) fadeOut();
+      else fadeInIfAllowed();
+    };
+
+    // Optional sentinel observer (precise fade-out at a certain section)
+    let observer;
+    const setupObserver = () => {
+      const el = document.querySelector(cfg.sentinelSelector);
+      if (!el) return;
+      observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) fadeOut();
+          else if (!cfg.lockOnce) fadeInIfAllowed();
+        });
+      }, { root: null, threshold: prefersReduced ? 0 : 0.05 });
+      observer.observe(el);
+    };
+
+    // Teardown to prevent duplicate listeners
+    const teardown = () => {
+      window.removeEventListener('scroll', onScrollCheck);
+      if (observer) {
+        observer.disconnect();
+        observer = null;
+      }
+    };
+
+    // Init
+    const start = () => {
+      if (cfg.useSentinel) setupObserver();
+      window.addEventListener('scroll', onScrollCheck, { passive: true });
+      onScrollCheck();
+    };
+
+    // Start immediately; the threshold prevents early hiding at top of page
+    start();
+  })();
+
+
 })();

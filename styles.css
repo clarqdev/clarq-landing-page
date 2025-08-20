@@ -59,7 +59,7 @@ body.theme-dark{ --bg:#111; --ink:#ffffff }
 .intro.started .start-hint{opacity:0; transform:translateY(4px)}
 
 .location-text{
-  position:fixed; top:50px; right:50px; z-index:11;
+  position:fixed; top:50px; left:50px; z-index:11;
   font-weight:500; font-size:clamp(12px,1.2vw,14px); 
   opacity:0; transform:translateY(10px);
   transition:opacity .6s ease, transform .6s ease, color .35s linear;
@@ -77,7 +77,7 @@ body.theme-dark{ --bg:#111; --ink:#ffffff }
 
 /* Removed keyframes - using transition instead for more reliable behavior */
 
-/* CLARQ letters animate; we keep the SAME node and compensate any subpixel delta via --handoff-dx */
+/* clarq letters animate; we keep the SAME node and compensate any subpixel delta via --handoff-dx */
 .brand{
   position:fixed; top:50%; left:50%;
   transform: translate(-50%, -50%) translateX(var(--handoff-dx));
@@ -94,7 +94,7 @@ body.theme-dark{ --bg:#111; --ink:#ffffff }
 
 /* Page content */
 .content-section{
-  min-height:60vh; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:2rem 2rem 50vh 2rem; background:var(--bg)
+  min-height:60vh; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:20rem 2rem 50vh 2rem; background:var(--bg)
 }
 .tagline{text-align:center}
 .tagline .line{font-weight:600; font-size:clamp(48px,10vw,120px); line-height:1.1; margin:0}
@@ -118,7 +118,7 @@ html, body, #__next, main, header, footer, section, article, aside, div{
   background: var(--gpt-bg);
   color: var(--gpt-text);
   text-align: center;
-  margin: 25rem auto 0 auto !important;
+  margin: 35rem auto 0 auto !important;
   padding: 0 !important;
   display: flex;
   flex-direction: column;
@@ -132,9 +132,102 @@ html, body, #__next, main, header, footer, section, article, aside, div{
   transform: scale(var(--scale-factor));
 }
 
+/* Optional inner wrapper for more predictable scaling/centering on mobile */
+#chatgpt-section .chatgpt-inner{
+  width: var(--ref-w);
+  height: var(--ref-h);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
 @media (max-width: 815px) {
+  /* Allow horizontal overflow on mobile for pillbox expansion */
+  html, body {
+    overflow-x: auto !important;
+  }
+
+  /* Smaller and closer to the corner on mobile */
+  .location-text{
+    top:25px !important;
+    left:25px !important;
+    font-size:clamp(10px, 2.8vw, 12px) !important;
+  }
+
   #chatgpt-section {
-    margin: calc(25rem * var(--scale-factor)) auto 0 auto;
+    /* Fluid container; parent padding handles side gutters */
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    margin: 26rem auto 0 auto !important; /* raise slightly to help centering */
+    padding: 0 !important;
+    position: static;
+    left: auto;
+    transform: none !important;
+    /* Match desktop heading-to-pill spacing (can tweak) */
+    --gap: 12px;
+    --pill-h: 34px;
+    --pill-w: 100%;
+  }
+
+  #chatgpt-section .chatgpt-inner{
+    width: 100%;
+    height: auto;
+    transform: none !important;
+  }
+
+  /* Keep internal measurements at reference size; visual size comes from scale */
+  #chatgpt-section .prompt-row { 
+    width: min(120%, 800px) !important; 
+    margin: var(--gap) 0 0 0; 
+    padding: 6px 12px !important; 
+    gap: 8px !important; 
+    height: var(--pill-h) !important;
+    position: relative;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  #chatgpt-section .prompt-input { 
+    font-size: 12px !important; 
+    padding: 6px !important; 
+  }
+
+  #chatgpt-section .icon-btn { padding: 4px !important; }
+
+  #chatgpt-section .icon-btn svg { width: 14px !important; height: 14px !important; }
+
+  #chatgpt-section .error-message,
+  #chatgpt-section .response-area { 
+    max-width: min(90%, 320px) !important; 
+    margin: 8px auto 0 auto !important;
+    text-align: center !important;
+    position: relative;
+    left: auto !important;
+    transform: none !important;
+    width: 100% !important;
+  }
+  #chatgpt-section .error-message { font-size: 12px !important; }
+
+  /* Mobile-specific response styling */
+  #chatgpt-section .pulse-dot { 
+    font-size: 12px !important; 
+    justify-content: center !important;
+  }
+  
+  #chatgpt-section .response-message { 
+    font-size: 12px !important; 
+    text-align: center !important;
+  }
+
+  /* Center heading on mobile and make larger */
+  #chatgpt-section h1 { font-size: clamp(18px, 4vw, 24px) !important; text-align: center; margin: 0 0 var(--gap) 0; }
+
+  /* Let the page end shortly after the signup sits near the middle */
+  .content-section { 
+    padding-bottom: 40vh !important; 
+    padding-left: 0 !important; 
+    padding-right: 0 !important; 
   }
 }
 
@@ -159,6 +252,7 @@ html, body, #__next, main, header, footer, section, article, aside, div{
   gap: 12px;
   width: var(--pill-w);
   height: var(--pill-h);
+  overflow: hidden;                    /* Keep icon backgrounds clipped inside pill */
 }
 
 /* Input blends seamlessly into pill */
@@ -321,19 +415,22 @@ html, body, #__next, main, header, footer, section, article, aside, div{
 
 /* Response area styling */
 .response-area {
-  margin-top: 16px;
+  margin-top: 16px;  /* More space */
   min-height: 40px;
   max-width: var(--pill-w);
+  text-align: center;
 }
 
 /* Pulsating dot animation */
 .pulse-dot {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 4px;
   color: var(--gpt-text);
   font-size: 16px;
   line-height: 1.4;
+  width: 100%;
 }
 
 .pulse-dot::before {
@@ -442,6 +539,24 @@ html, body, #__next, main, header, footer, section, article, aside, div{
   transition: opacity .6s ease .2s, transform .6s ease .2s;
   background: transparent !important;
   /* Ensure transparent during fade-in too */
+}
+
+/* Fade out when reaching signup section - MUST override fade-in */
+#scrollCueSection #scrollCue.fade-out {
+  opacity: 0 !important;
+  transform: translateX(-50%) translateY(20px) !important;
+  transition: opacity 0.8s ease, transform 0.8s ease !important;
+  pointer-events: none !important;
+  transition-delay: 0s !important;
+}
+
+/* Ensure fade-out always wins over other states */
+#scrollCueSection #scrollCue.fade-in.fade-out,
+#scrollCueSection #scrollCue.is-expanded.fade-out {
+  opacity: 0 !important;
+  transform: translateX(-50%) translateY(20px) !important;
+  transition: opacity 0.8s ease, transform 0.8s ease !important;
+  transition-delay: 0s !important;
 }
 
 /* Mouse look - uses CSS custom properties for color transitions */

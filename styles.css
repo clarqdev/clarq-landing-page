@@ -83,9 +83,12 @@ body.theme-dark{ --bg:#111; --ink:#ffffff }
   transform: translate(-50%, -50%) translateX(var(--handoff-dx));
   font-size:clamp(64px,20vw,26vw); line-height:1.1; font-weight:600; letter-spacing:-0.12em;
   pointer-events:none; will-change:transform; width:100vw; text-align:center;
+  border:none; outline:none; box-shadow:none; background:transparent;
+  -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+  backface-visibility: hidden; transform-style: preserve-3d;
 }
-.brand-clip{display:block; overflow:hidden; height:0; white-space:nowrap; width:100vw; text-align:center;}
-.ch{display:inline-block; transform:translateY(100%); will-change:transform}
+.brand-clip{display:block; overflow:hidden; height:0; white-space:nowrap; width:100vw; text-align:center; border:none; outline:none; box-shadow:none; background:transparent; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; backface-visibility: hidden;}
+.ch{display:inline-block; transform:translateY(100%); will-change:transform; border:none; outline:none; box-shadow:none; background:transparent; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; backface-visibility: hidden;}
 
 @keyframes rise{from{transform:translateY(100%)} to{transform:translateY(0)}}
 @keyframes clipOpen{from{height:0} to{height:var(--revealH)}}
@@ -589,7 +592,7 @@ html, body, #__next, main, header, footer, section, article, aside, div{
 #scrollCueSection .mouse {
   width: 28px;
   height: 44px;
-  border: 2px solid rgba(var(--ink-rgb, 17, 17, 17), 0.7);
+  border: 1px solid rgba(var(--ink-rgb, 17, 17, 17), 0.7);
   border-radius: 16px;
   display: grid;
   place-items: start center;
@@ -603,11 +606,11 @@ html, body, #__next, main, header, footer, section, article, aside, div{
 
 #scrollCueSection .wheel {
   display: block;
-  width: 2px;
+  width: 1px;
   height: 12px;
   background: rgba(var(--ink-rgb, 17, 17, 17), 0.85);
   border-radius: 2px;
-  margin-top: 8px;
+  margin: 8px auto 0 auto;
   animation: wheelMove 1.3s ease-out infinite;
   opacity: .95;
   transition: background-color .35s linear;

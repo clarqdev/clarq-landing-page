@@ -4,9 +4,9 @@
   /* ChatGPT section variables */
   --ref-w: 815px;
   --ref-h: 192px;
-  --pill-w: 800px;
-  --pill-h: 40px;
-  --gap: 38px;
+  --pill-w: 700px;
+  --pill-h: 35px;
+  --gap: 32px;
   --gpt-bg: #4b4b4b;
   --gpt-input: #303030;    /* Light blue! */
   --gpt-text: #EDEDED;
@@ -59,8 +59,8 @@ body.theme-dark{ --bg:#111; --ink:#ffffff }
 .intro.started .start-hint{opacity:0; transform:translateY(4px)}
 
 .location-text{
-  position:fixed; top:50px; left:50px; z-index:11;
-  font-weight:500; font-size:clamp(12px,1.2vw,14px); 
+  position:fixed; top:40px; left:40px; z-index:11;
+  font-weight:500; font-size:clamp(8px,1.2vw,10px); 
   opacity:0; transform:translateY(10px);
   transition:opacity .6s ease, transform .6s ease, color .35s linear;
   background:transparent !important; background-color:transparent !important;
@@ -94,10 +94,10 @@ body.theme-dark{ --bg:#111; --ink:#ffffff }
 
 /* Page content */
 .content-section{
-  min-height:60vh; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:20rem 2rem 50vh 2rem; background:var(--bg)
+  min-height:60vh; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:20rem 2rem 45vh 2rem; background:var(--bg)
 }
 .tagline{text-align:center}
-.tagline .line{font-weight:600; font-size:clamp(48px,10vw,120px); line-height:1.1; margin:0}
+.tagline .line{font-weight:600; font-size:clamp(30px,10vw,100px); line-height:1.1; margin:0}
 
 @media (prefers-reduced-motion:reduce){
   .intro.started .ch{animation:none; transform:translateY(0)}
@@ -221,7 +221,7 @@ html, body, #__next, main, header, footer, section, article, aside, div{
   }
 
   /* Center heading on mobile and make larger */
-  #chatgpt-section h1 { font-size: clamp(18px, 4vw, 24px) !important; text-align: center; margin: 0 0 var(--gap) 0; }
+  #chatgpt-section h1 { font-size: clamp(12px, 4vw, 20px) !important; text-align: center; margin: 0 0 var(--gap) 0; }
 
   /* Let the page end shortly after the signup sits near the middle */
   .content-section { 
@@ -232,7 +232,7 @@ html, body, #__next, main, header, footer, section, article, aside, div{
 }
 
 #chatgpt-section h1 {
-  font-size: 30px;
+  font-size: 26px;
   font-weight: 400;
   line-height: 1.2;
   letter-spacing: 0;
@@ -249,10 +249,36 @@ html, body, #__next, main, header, footer, section, article, aside, div{
   padding: 8px 16px;                   /* Adjust padding for contained icons */
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 0;  /* Remove uniform gap */
   width: var(--pill-w);
   height: var(--pill-h);
   overflow: hidden;                    /* Keep icon backgrounds clipped inside pill */
+}
+
+/* Now manually space each element */
+#chatgpt-section .prompt-row .icon-btn:first-child {
+  margin-left: -4px;   /* Push + icon farther to the left */
+  margin-right: 2px;  /* Space after + icon */
+}
+
+/* Push microphone icon (and waveform with it) to the right edge */
+#chatgpt-section .prompt-row .icon-btn:nth-child(3) {
+  margin-left: auto;   /* This pushes both right-side icons to the right */
+  margin-right: 8px;   /* Small space between mic and waveform */
+}
+
+/* Reduce right padding to get icons even closer to the edge */
+#chatgpt-section .prompt-row {
+  padding: 8px 12px 8px 16px;  /* Less padding on right side */
+}
+
+/* Reduce size of microphone and waveform icons on desktop only */
+@media (min-width: 816px) {
+  #chatgpt-section .prompt-row .icon-btn:nth-child(3) svg,
+  #chatgpt-section .prompt-row .icon-btn:nth-child(4) svg {
+    width: 18px !important;
+    height: 18px !important;
+  }
 }
 
 /* Input blends seamlessly into pill */
@@ -265,7 +291,7 @@ html, body, #__next, main, header, footer, section, article, aside, div{
   padding: 8px;                        
   outline: none !important;            /* Remove all outlines */
   caret-color: var(--gpt-text);
-  font-size: 16px;
+  font-size: 14px;
   line-height: 1.4;
   font-family: inherit;
 }
@@ -356,7 +382,7 @@ html, body, #__next, main, header, footer, section, article, aside, div{
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 8px;
+  padding: 6px;
   border: none;
   border-radius: 50%;
   background: transparent;
@@ -415,7 +441,7 @@ html, body, #__next, main, header, footer, section, article, aside, div{
 
 /* Response area styling */
 .response-area {
-  margin-top: 16px;  /* More space */
+  margin-top: 3px;  /* More space */
   min-height: 40px;
   max-width: var(--pill-w);
   text-align: center;
@@ -456,7 +482,7 @@ html, body, #__next, main, header, footer, section, article, aside, div{
 /* Typewriter response styling */
 .response-message {
   color: var(--gpt-text);
-  font-size: 16px;
+  font-size: 14px;
   line-height: 1.4;
   font-family: inherit;
 }

@@ -185,6 +185,36 @@
   // Initialize CSS custom properties for scroll cue colors
   document.documentElement.style.setProperty('--ink-rgb', '17, 17, 17'); // Initial dark ink color
 
+  // ===== SUPABASE INITIALIZATION =====
+  
+  // Initialize Supabase client
+  const SUPABASE_URL = 'https://zcqqfrsulmtxdmtghbsl.supabase.co';
+  const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpjcXFmcnN1bG10eGRtdGdoYnNsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTU2OTE3OTIsImV4cCI6MjA3MTI2Nzc5Mn0.zTvyJ5m55sIzypnnBs5pPV-UB-vYrC-xU3VaXXStHYU';
+  
+  let supabase;
+  
+  // Initialize Supabase client when available
+  function initializeSupabase() {
+    try {
+      // Check if supabase is available on window object
+      if (typeof window.supabase !== 'undefined' && window.supabase.createClient) {
+        supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        console.log('Supabase client initialized successfully');
+        return true;
+      }
+    } catch (error) {
+      console.error('Error initializing Supabase:', error);
+    }
+    return false;
+  }
+  
+  // Try to initialize immediately, or wait for window load
+  if (!initializeSupabase()) {
+    window.addEventListener('load', () => {
+      setTimeout(initializeSupabase, 100); // Small delay to ensure all scripts loaded
+    });
+  }
+
   // ===== EMAIL SIGNUP FUNCTIONALITY =====
   /**
    * ChatGPT-style Email Signup Flow
@@ -198,6 +228,7 @@
    * - Pulsating dot → typewriter animation
    * - Accessibility support (ARIA, reduced motion)
    * - Double-submit protection
+   * - Supabase integration for waitlist collection
    */
 
   // Configuration constants
@@ -353,15 +384,55 @@
       // Show pulsating dot
       await showPulse(responseArea);
       
+      // Submit email to Supabase waitlist table
+      if (supabase) {
+        console.log('Attempting to submit email to Supabase:', email);
+        
+        const { data, error } = await supabase
+          .from('waitlist')
+          .insert({
+            email: email,
+            referrer: document.referrer || null,
+            user_agent: navigator.userAgent || null
+          });
+        
+        console.log('Supabase response:', { data, error });
+        
+        if (error) {
+          // Handle specific error cases
+          if (error.code === '23505' || error.message.includes('duplicate') || error.message.includes('unique')) {
+            showError('This email is already on our waitlist.');
+            return;
+          } else {
+            console.error('Database error:', error);
+            showError('Something went wrong. Please try again.');
+            return;
+          }
+        }
+        
+        console.log('Email successfully added to waitlist:', email);
+      } else {
+        console.warn('Supabase client not available - proceeding without saving to database');
+        // Still show success message even if Supabase isn't available (for demo purposes)
+      }
+      
       // Type out success message
       await typeText(responseArea, SUCCESS_MESSAGE, TYPING_SPEED);
 
-      // Optional: Clear the input after successful submission
+      // Clear the input after successful submission
       emailInput.value = '';
       
     } catch (error) {
       console.error('Signup error:', error);
-      showError('Something went wrong. Please try again.');
+      
+      // Handle specific Supabase errors
+      if (error.message && error.message.includes('duplicate')) {
+        showError('This email is already on our waitlist.');
+      } else if (error.message && error.message.includes('Failed to fetch')) {
+        showError('Network error. Please check your connection and try again.');
+      } else {
+        showError('Something went wrong. Please try again.');
+      }
     } finally {
       // Reset state
       isSubmitting = false;

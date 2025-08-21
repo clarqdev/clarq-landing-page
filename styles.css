@@ -145,9 +145,21 @@ html, body, #__next, main, header, footer, section, article, aside, div{
 }
 
 @media (max-width: 815px) {
-  /* Allow horizontal overflow on mobile for pillbox expansion */
+  /* Fix mobile scrolling - prevent horizontal scroll interference */
   html, body {
-    overflow-x: auto !important;
+    overflow-x: hidden !important;
+    -webkit-overflow-scrolling: touch;
+    /* Enable hardware acceleration for smooth scrolling */
+    transform: translateZ(0);
+    will-change: scroll-position;
+  }
+  
+  /* Optimize animations for mobile */
+  * {
+    -webkit-transform-style: preserve-3d;
+    transform-style: preserve-3d;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
   }
 
   /* Smaller and closer to the corner on mobile */
@@ -224,13 +236,18 @@ html, body, #__next, main, header, footer, section, article, aside, div{
   }
 
   /* Center heading on mobile and make larger */
-  #chatgpt-section h1 { font-size: clamp(12px, 4vw, 20px) !important; text-align: center; margin: 0 0 var(--gap) 0; }
+  #chatgpt-section h1 { font-size: clamp(18px, 4vw, 24px) !important; text-align: center; margin: 0 0 var(--gap) 0; }
 
   /* Let the page end shortly after the signup sits near the middle */
   .content-section { 
     padding-bottom: 40vh !important; 
     padding-left: 0 !important; 
     padding-right: 0 !important; 
+  }
+
+  /* Use custom viewport height property for mobile address bar compensation */
+  .intro {
+    height: calc(var(--vh, 1vh) * 100) !important;
   }
 }
 

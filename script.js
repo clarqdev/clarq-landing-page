@@ -87,10 +87,60 @@
   }
 
 
+  // Mobile detection
+  function isMobile() {
+    return window.innerWidth <= 815 || /Android|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+  }
+
+  // Throttle utility for performance
+  function throttle(func, limit) {
+    let inThrottle;
+    return function() {
+      const args = arguments;
+      const context = this;
+      if (!inThrottle) {
+        func.apply(context, args);
+        inThrottle = true;
+        setTimeout(() => inThrottle = false, limit);
+      }
+    }
+  }
+
+  // Mobile viewport height fix - handle address bar showing/hiding
+  function initMobileViewportFix() {
+    if (!isMobile()) return;
+    
+    // Set initial viewport height
+    const setVh = () => {
+      const vh = window.innerHeight * 0.01;
+      document.documentElement.style.setProperty('--vh', `${vh}px`);
+    };
+    
+    setVh();
+    
+    // Update on resize (when address bar shows/hides)
+    let resizeTimer;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        setVh();
+        // Refresh ScrollTrigger after viewport change
+        if (window.ScrollTrigger) {
+          window.ScrollTrigger.refresh();
+        }
+      }, 100);
+    }, { passive: true });
+  }
+
   // First color transition - Light Grey → Black
   function initGsapColor(){
     if (!window.gsap || !window.ScrollTrigger) return;
     gsap.registerPlugin(ScrollTrigger);
+    
+    // Mobile-optimized settings
+    const mobile = isMobile();
+    const scrubValue = mobile ? 0.3 : 0.1; // Slower scrub for mobile
+    const refreshRate = mobile ? 60 : 30; // Lower refresh rate for mobile
     
     const tl = gsap.timeline({
       defaults: { ease: 'none' },
@@ -98,8 +148,9 @@
         trigger: document.documentElement,
         start: 'top top',
         end: () => '+=' + (window.innerHeight * 0.08), // 8% of viewport for transition
-        scrub: 0.1,
+        scrub: scrubValue,
         invalidateOnRefresh: true,
+        refreshPriority: mobile ? -1 : 0, // Lower priority on mobile
         onUpdate: (self) => {
           const t = self.progress;
           const bgR = Math.round(START_BG_R + (END_BG_R - START_BG_R) * t);
@@ -128,14 +179,19 @@
   function initSecondColorTransition(){
     if (!window.gsap || !window.ScrollTrigger) return;
     
+    // Mobile-optimized settings
+    const mobile = isMobile();
+    const scrubValue = mobile ? 0.3 : 0.1; // Slower scrub for mobile
+    
     const tl2 = gsap.timeline({
       defaults: { ease: 'none' },
       scrollTrigger: {
         trigger: document.documentElement,
         start: () => window.innerHeight * 0.95, 
         end: () => '+=' + (window.innerHeight * 0.3), 
-        scrub: 0.1,
+        scrub: scrubValue,
         invalidateOnRefresh: true,
+        refreshPriority: mobile ? -1 : 0, // Lower priority on mobile
         onUpdate: (self) => {
           const t = self.progress;
           const bgR = Math.round(SECOND_START_R + (SECOND_END_R - SECOND_START_R) * t);
@@ -161,13 +217,18 @@
   }
 
   intro.addEventListener('click', startExperience, {passive:true});
-  window.addEventListener('scroll', onScroll, {passive:true});
+  // Use throttled scroll for better mobile performance
+  const throttledScroll = throttle(onScroll, isMobile() ? 16 : 8); // ~60fps on mobile, ~120fps on desktop
+  window.addEventListener('scroll', throttledScroll, {passive:true});
   // Start immediately if user lands mid-scroll (browser restores scroll),
   // but do not toggle theme until the user scrolls.
   if (window.scrollY > 0) {
     startExperience();
     onScroll();
   }
+  // Initialize mobile viewport fix first
+  initMobileViewportFix();
+
   // Initialize both color systems
   if (document.readyState === 'complete' || document.readyState === 'interactive') {
     initGsapColor();
@@ -593,7 +654,9 @@
 
     if (expandOnAnyScroll) {
       console.log('✨ Adding immediate scroll trigger at 600px');
-      window.addEventListener("scroll", checkScroll, { passive: true });
+      // Use throttled scroll for better performance
+      const throttledCheckScroll = throttle(checkScroll, isMobile() ? 16 : 8);
+      window.addEventListener("scroll", throttledCheckScroll, { passive: true });
     }
 
     // Clean API (optional)
@@ -682,7 +745,9 @@
     // Init
     const start = () => {
       if (cfg.useSentinel) setupObserver();
-      window.addEventListener('scroll', onScrollCheck, { passive: true });
+      // Use throttled scroll for better performance
+      const throttledScrollCheck = throttle(onScrollCheck, isMobile() ? 16 : 8);
+      window.addEventListener('scroll', throttledScrollCheck, { passive: true });
       onScrollCheck();
     };
 

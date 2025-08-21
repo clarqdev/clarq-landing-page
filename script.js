@@ -89,7 +89,31 @@
 
   // Mobile detection
   function isMobile() {
-    return window.innerWidth <= 815 || /Android|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+    // Prefer UA Client Hints when available (Chrome/Edge/Android)
+    const uaData = navigator.userAgentData;
+    if (uaData && typeof uaData.mobile === 'boolean') {
+      return uaData.mobile;
+    }
+
+    const ua = navigator.userAgent || '';
+    const hasTouch = ('ontouchstart' in window) || navigator.maxTouchPoints > 0 || navigator.msMaxTouchPoints > 0;
+    const coarsePointer = window.matchMedia ? window.matchMedia('(pointer: coarse)').matches : false;
+    const noHover = window.matchMedia ? window.matchMedia('(hover: none)').matches : false;
+
+    // iPadOS can masquerade as macOS; detect via touch capability on MacIntel
+    const isIPadOS = hasTouch && navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
+
+    // Classic UA fallbacks
+    const isMobileUA = /Android|iPhone|iPod|IEMobile|Opera Mini/i.test(ua);
+    const isTabletUA = /iPad|Tablet|PlayBook|Kindle|Silk/i.test(ua);
+
+    // Size heuristic as last resort to avoid desktop false-positives
+    const isNarrow = Math.min(window.innerWidth || 0, window.innerHeight || 0) <= 815;
+
+    return isIPadOS
+      || isMobileUA
+      || isTabletUA
+      || ((hasTouch || coarsePointer || noHover) && isNarrow);
   }
 
   // Throttle utility for performance

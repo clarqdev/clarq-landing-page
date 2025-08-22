@@ -68,33 +68,49 @@ const isValidEmail = (email) => {
 // Waitlist signup endpoint
 app.post('/api/send-confirmation-email', async (req, res) => {
   try {
+    console.log('📧 Email signup request received:', req.body);
+    
     const { email } = req.body;
 
     if (!isValidEmail(email)) {
+      console.log('❌ Invalid email format:', email);
       return res.status(400).json({ error: 'Invalid email format' });
     }
 
     const cleanEmail = email.trim().toLowerCase();
+    console.log('✅ Valid email:', cleanEmail);
+
+    // Check environment variables
+    console.log('🔧 Environment check:', {
+      hasSupabaseUrl: !!process.env.SUPABASE_URL,
+      hasServiceRoleKey: !!process.env.SUPABASE_SERVICE_ROLE_KEY,
+      hasResendKey: !!process.env.RESEND_API_KEY
+    });
 
     // Store in database
-    const { error: dbError } = await supabase
+    console.log('🗄️ Attempting to store in database...');
+    const { data, error: dbError } = await supabase
       .from('waitlist')
       .insert({
         email: cleanEmail,
         user_agent: req.headers['user-agent'],
         referrer: req.headers['referer']
-      });
+      })
+      .select();
 
     if (dbError) {
+      console.error('❌ Database error:', dbError);
       if (dbError.code === '23505') {
         return res.status(400).json({ error: 'This email is already on our waitlist.' });
       }
-      console.error('Database error:', dbError);
       return res.status(500).json({ error: 'Failed to store email' });
     }
 
+    console.log('✅ Email stored successfully:', data);
+
     // Send confirmation email
-    await resend.emails.send({
+    console.log('📤 Sending confirmation email...');
+    const emailResult = await resend.emails.send({
       from: 'clarq <info@clarq.ca>',
       to: [cleanEmail],
       subject: 'clarq waitlist - you\'re in!',
@@ -102,10 +118,12 @@ app.post('/api/send-confirmation-email', async (req, res) => {
       text: EMAIL_TEMPLATES.text
     });
 
+    console.log('✅ Email sent successfully:', emailResult);
+
     res.json({ success: true, message: 'Welcome to the waitlist!' });
 
   } catch (error) {
-    console.error('Server error:', error);
+    console.error('❌ Server error:', error);
     res.status(500).json({ error: 'Something went wrong. Please try again.' });
   }
 });

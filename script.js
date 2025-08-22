@@ -290,7 +290,7 @@
   // Configuration constants
   const PULSE_DURATION = 1400; // ms
   const TYPING_SPEED = 35; // ms per character
-  const SUCCESS_MESSAGE = "Welcome to the waitlist! We'll notify you when clarq is ready.";
+  const SUCCESS_MESSAGE = "Welcome to the waitlist! We look forward to your feedback.";
 
   let isSubmitting = false;
 

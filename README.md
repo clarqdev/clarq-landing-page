@@ -1,82 +1,98 @@
-# SVG Icons Implementation Guide
+# Clarq Landing Page
 
-## ✅ **What's Implemented:**
+A modern landing page for Clarq with email confirmation functionality using Resend.
 
-### 1. **Inline SVG Approach** (Best for styling)
-- Icons use `stroke="currentColor"` and `fill="currentColor"` 
-- Easy color control via CSS `color` property
-- Perfect accessibility with `aria-hidden="true"`
+## Features
 
-### 2. **Current Structure:**
-```
-assets/icons/
-├── plus.svg     (✓ Currently used in HTML)
-├── mic.svg      (✓ Ready to use)  
-├── waves.svg    (✓ Ready to use)
-└── README.md    (This file)
-```
+- Beautiful, responsive landing page design
+- Email signup form with validation
+- Automatic confirmation emails sent via Resend
+- Smooth animations and transitions
+- Mobile-optimized experience
 
-### 3. **HTML Pattern:**
-```html
-<button class="icon-btn" aria-label="Descriptive label">
-  <svg viewBox="0 0 24 24" width="20" height="20" 
-       fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-    <path d="...your path data here..." stroke-linecap="round"/>
-  </svg>
-</button>
-```
+## Email Confirmation Setup
 
-### 4. **CSS Styling:**
-```css
-.icon-btn {
-  color: #FFFFFF;           /* Changes icon color */
-  background: transparent;   /* No background */
-  opacity: .9;              /* On hover */
-}
+This project uses Resend to send confirmation emails when users sign up for the waitlist.
+
+### Prerequisites
+
+- Node.js (v14 or higher)
+- npm or yarn
+- Resend account and API key
+
+### Installation
+
+1. Install dependencies:
+```bash
+npm install
 ```
 
-## 🎨 **How to Change Icon Colors:**
-
-### Method 1: CSS Variable
-```css
-#chatgpt-section .icon-btn {
-  color: var(--your-color);  /* Use any color */
-}
+2. The Resend API key is already configured in `server.js`. If you need to change it, update the line:
+```javascript
+const resend = new Resend('re_AwkgPTQx_Jet5SDqLMTWoi8WmqyhR4rof');
 ```
 
-### Method 2: Direct Color
-```css
-#chatgpt-section .icon-btn {
-  color: #e6e6e6;  /* Light gray */
-  color: #60a5fa;  /* Blue */
-  color: #22c55e;  /* Green */
-}
+3. **Domain Verification**: ✅ `clarq.ca` domain is verified with Resend. Using `info@clarq.ca` as the sender email.
+
+3. Start the server:
+```bash
+npm start
 ```
 
-### Method 3: Inline Styling
-```html
-<div style="color: #e6e6e6">
-  <button class="icon-btn">
-    <!-- SVG inherits the color -->
-  </button>
-</div>
+For development with auto-restart:
+```bash
+npm run dev
 ```
 
-## 📁 **Adding New Icons:**
+### How it Works
 
-1. **Drop your SVG files** into `assets/icons/`
-2. **Make sure SVG has:** `stroke="currentColor"` or `fill="currentColor"`
-3. **Use in HTML:** Copy the pattern above, paste your `<path>` data
+1. When a user submits their email through the form, the frontend sends a POST request to `/api/send-confirmation-email`
+2. The server validates the email and sends a confirmation email using Resend
+3. The email is sent from `info@clarq.com` to the user's email address
+4. The user receives a beautifully formatted welcome email
 
-## 🔧 **Example: Adding a Mic Icon**
+### Email Template
 
-```html
-<button class="icon-btn" aria-label="Start voice input">
-  <svg viewBox="0 0 24 24" width="20" height="20" 
-       fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-    <path d="M12 3a3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zm-7 9a7 7 0 0 0 14 0M12 19v3" stroke-linecap="round"/>
-  </svg>
-</button>
+The confirmation email includes:
+- Clarq branding and styling
+- Welcome message
+- Information about next steps
+- Contact information
+- Responsive design for mobile devices
+
+### API Endpoints
+
+- `POST /api/send-confirmation-email` - Sends confirmation email
+- `GET /api/health` - Health check endpoint
+
+### File Structure
+
+```
+├── index.html          # Main landing page
+├── styles.css          # Styling
+├── script.js           # Frontend JavaScript
+├── server.js           # Node.js server with email functionality
+├── package.json        # Dependencies
+└── README.md           # This file
 ```
 
-✅ **Perfect! Your icon system is ready to use!**
+## Development
+
+The server runs on port 3000 by default. You can change this by setting the `PORT` environment variable.
+
+## Production Deployment
+
+For production deployment:
+
+1. Set up your domain and configure DNS
+2. **Domain Verification**: ✅ `clarq.ca` domain is already verified with Resend
+3. **Sender Email**: Using `info@clarq.ca` as configured
+4. Consider using environment variables for the Resend API key
+5. Deploy to your preferred hosting platform (Heroku, Vercel, etc.)
+
+## Security Notes
+
+- The Resend API key is currently hardcoded for simplicity
+- In production, use environment variables to store sensitive data
+- Consider implementing rate limiting for the email endpoint
+- Add proper error handling and logging for production use

@@ -30,9 +30,9 @@ app.post('/api/send-confirmation-email', async (req, res) => {
 
          // Send confirmation email using Resend
      // PRODUCTION MODE: Using your verified domain clarq.ca
-     const { data, error } = await resend.emails.send({
-       from: 'info@clarq.com',
-       to: [email],
+           const { data, error } = await resend.emails.send({
+        from: 'info@clarq.ca',
+        to: [email],
       subject: 'Welcome to Clarq - You\'re on the waitlist!',
       html: `
         <!DOCTYPE html>

@@ -8,14 +8,22 @@
     "dev": "nodemon server.js"
   },
   "dependencies": {
-    "express": "^4.18.2",
+    "@supabase/supabase-js": "^2.56.0",
     "cors": "^2.8.5",
+    "dotenv": "^17.2.1",
+    "express": "^4.18.2",
     "resend": "^2.0.0"
   },
   "devDependencies": {
     "nodemon": "^3.0.1"
   },
-  "keywords": ["clarq", "landing-page", "email", "resend"],
+  "keywords": [
+    "clarq",
+    "landing-page",
+    "waitlist",
+    "supabase",
+    "resend"
+  ],
   "author": "Clarq Team",
   "license": "MIT"
 }

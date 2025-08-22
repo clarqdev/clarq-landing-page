@@ -54,7 +54,7 @@ body.theme-dark{ --bg:#111; --ink:#ffffff }
 
 .start-hint{
   font-weight:600; font-size:clamp(9px,1vw,11px); text-transform:uppercase; line-height:1;
-  letter-spacing:-0.02em; opacity:.9; transition:opacity .2s ease, transform .2s ease
+  letter-spacing:-0.2em; opacity:.9; transition:opacity .2s ease, transform .2s ease
 }
 .intro.started .start-hint{opacity:0; transform:translateY(4px)}
 

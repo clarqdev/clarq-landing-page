@@ -1,98 +1,72 @@
 # Clarq Landing Page
 
-A modern landing page for Clarq with email confirmation functionality using Resend.
+A modern landing page with email waitlist functionality and ChatGPT-style animations.
 
 ## Features
 
-- Beautiful, responsive landing page design
-- Email signup form with validation
-- Automatic confirmation emails sent via Resend
-- Smooth animations and transitions
-- Mobile-optimized experience
+- 🎨 Modern animated landing page with GSAP
+- 📧 Email waitlist with duplicate prevention
+- 📊 Database integration with Supabase
+- ✉️ Automated confirmation emails via Resend
+- 📱 Fully responsive design
+- 🚀 Production-ready
 
-## Email Confirmation Setup
+## Quick Start
 
-This project uses Resend to send confirmation emails when users sign up for the waitlist.
+### 1. Environment Setup
 
-### Prerequisites
+Create a `.env` file in the project root:
 
-- Node.js (v14 or higher)
-- npm or yarn
-- Resend account and API key
+```env
+SUPABASE_URL=https://your-project-id.supabase.co
+SUPABASE_ANON_KEY=your_supabase_anon_key
+RESEND_API_KEY=your_resend_api_key
+```
 
-### Installation
+### 2. Database Setup
 
-1. Install dependencies:
+Create the `waitlist` table in your Supabase project:
+
+```sql
+CREATE TABLE waitlist (
+  id BIGSERIAL PRIMARY KEY,
+  email TEXT NOT NULL,
+  referrer TEXT,
+  user_agent TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE UNIQUE INDEX waitlist_email_unique ON waitlist (lower(email));
+ALTER TABLE waitlist DISABLE ROW LEVEL SECURITY;
+```
+
+### 3. Install & Run
+
 ```bash
 npm install
-```
-
-2. The Resend API key is already configured in `server.js`. If you need to change it, update the line:
-```javascript
-const resend = new Resend('re_AwkgPTQx_Jet5SDqLMTWoi8WmqyhR4rof');
-```
-
-3. **Domain Verification**: ✅ `clarq.ca` domain is verified with Resend. Using `info@clarq.ca` as the sender email.
-
-3. Start the server:
-```bash
 npm start
 ```
 
-For development with auto-restart:
-```bash
-npm run dev
-```
+## API Endpoints
 
-### How it Works
+- `POST /api/send-confirmation-email` - Add email to waitlist
+- `GET /api/health` - Health check
 
-1. When a user submits their email through the form, the frontend sends a POST request to `/api/send-confirmation-email`
-2. The server validates the email and sends a confirmation email using Resend
-3. The email is sent from `info@clarq.com` to the user's email address
-4. The user receives a beautifully formatted welcome email
+## Tech Stack
 
-### Email Template
+- **Frontend**: Vanilla JS, GSAP, CSS3
+- **Backend**: Node.js, Express
+- **Database**: Supabase (PostgreSQL)
+- **Email**: Resend
+- **Deployment**: Vercel-ready
 
-The confirmation email includes:
-- Clarq branding and styling
-- Welcome message
-- Information about next steps
-- Contact information
-- Responsive design for mobile devices
+## Production Notes
 
-### API Endpoints
+- Environment variables are required for production
+- Database uses case-insensitive unique constraint for emails
+- Email service gracefully handles failures
+- Health check endpoint available at `/api/health`
 
-- `POST /api/send-confirmation-email` - Sends confirmation email
-- `GET /api/health` - Health check endpoint
+## License
 
-### File Structure
-
-```
-├── index.html          # Main landing page
-├── styles.css          # Styling
-├── script.js           # Frontend JavaScript
-├── server.js           # Node.js server with email functionality
-├── package.json        # Dependencies
-└── README.md           # This file
-```
-
-## Development
-
-The server runs on port 3000 by default. You can change this by setting the `PORT` environment variable.
-
-## Production Deployment
-
-For production deployment:
-
-1. Set up your domain and configure DNS
-2. **Domain Verification**: ✅ `clarq.ca` domain is already verified with Resend
-3. **Sender Email**: Using `info@clarq.ca` as configured
-4. Consider using environment variables for the Resend API key
-5. Deploy to your preferred hosting platform (Heroku, Vercel, etc.)
-
-## Security Notes
-
-- The Resend API key is currently hardcoded for simplicity
-- In production, use environment variables to store sensitive data
-- Consider implementing rate limiting for the email endpoint
-- Add proper error handling and logging for production use
+MIT License

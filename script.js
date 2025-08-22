@@ -272,30 +272,25 @@
 
   // ===== EMAIL CONFIRMATION CONFIGURATION =====
   
-  // Server configuration for email confirmation
-  const SERVER_URL = window.location.origin; // Use same origin as the page
+  // Server configuration - works for both localhost and production
+  const SERVER_URL = window.location.origin;
   const EMAIL_ENDPOINT = '/api/send-confirmation-email';
 
   // ===== EMAIL SIGNUP FUNCTIONALITY =====
   /**
    * ChatGPT-style Email Signup Flow
    * 
-   * Configuration:
-   * - PULSE_DURATION: Time for pulsating dot animation (1200-1500ms recommended)
-   * - TYPING_SPEED: Time per character for typewriter effect (25-40ms recommended)
-   * 
    * Features:
    * - Email validation with inline errors
    * - Pulsating dot → typewriter animation
    * - Accessibility support (ARIA, reduced motion)
    * - Double-submit protection
-   * - Supabase integration for waitlist collection
    */
 
   // Configuration constants
   const PULSE_DURATION = 1400; // ms
   const TYPING_SPEED = 35; // ms per character
-  const SUCCESS_MESSAGE = "Thanks for signing up. We look forward to your feedback.";
+  const SUCCESS_MESSAGE = "Welcome to the waitlist! We'll notify you when clarq is ready.";
 
   let isSubmitting = false;
 

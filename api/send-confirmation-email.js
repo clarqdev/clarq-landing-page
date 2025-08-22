@@ -2,120 +2,11 @@ import { Resend } from 'resend';
 
 const resend = new Resend('re_AwkgPTQx_Jet5SDqLMTWoi8WmqyhR4rof');
 
-export default async function handler(req, res) {
-  // Only allow POST requests
-  if (req.method !== 'POST') {
-    return res.status(405).json({ error: 'Method not allowed' });
-  }
+// Email template (minified) - identical to server.js
+const emailTemplate = `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Welcome to Clarq</title><style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.6;color:#000;margin:0;padding:0;background:#fff;font-size:16px;font-weight:400}.container{background:#fff;padding:0;margin:0 auto;max-width:600px}.content{padding:20px 0;margin:0}.content p{margin:0 0 16px;font-size:16px;line-height:1.6;color:#000}.content p:last-of-type{margin-bottom:0}.signature{margin-top:24px}.signature p{margin:0 0 4px;font-size:16px;line-height:1.6;color:#000}.footer{margin-top:40px;padding-top:20px;border-top:1px solid #e0e0e0;font-size:14px;color:#666;line-height:1.4}.footer p{margin:0 0 8px}a{color:#000;text-decoration:underline}</style></head><body><div class="container"><div class="content"><p>Hey there, welcome to the <b>clarq</b> waitlist!</p><p>Thank you for signing up! We're excited to have you join our community of early adopters. We'll notify you as soon as clarq is ready for you to try :)</p><p>In the meantime, stay tuned for more updates at <a href="https://www.instagram.com/justincgg/">@justin.cgg</a></p><div class="signature"><p>Best,</p><p>Justin and Jason</p><p><a href="https://www.clarq.ca">clarq.ca</a></p></div></div><div class="footer"><p>Based in Toronto</p><p>© 2025 clarq. All rights reserved.</p></div></div></body></html>`;
 
-  try {
-    const { email } = req.body;
-
-    if (!email) {
-      return res.status(400).json({ error: 'Email is required' });
-    }
-
-    // Email validation
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(email)) {
-      return res.status(400).json({ error: 'Invalid email format' });
-    }
-
-    // Send confirmation email using Resend
-    const { data, error } = await resend.emails.send({
-      from: 'info@clarq.ca',
-      to: [email],
-      subject: 'Welcome to Clarq - You\'re on the waitlist!',
-      html: `
-        <!DOCTYPE html>
-        <html>
-        <head>
-          <meta charset="utf-8">
-          <meta name="viewport" content="width=device-width, initial-scale=1.0">
-          <title>Welcome to Clarq</title>
-          <style>
-            body {
-              font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-              line-height: 1.6;
-              color: #333;
-              max-width: 600px;
-              margin: 0 auto;
-              padding: 20px;
-              background-color: #f9f9f9;
-            }
-            .container {
-              background-color: white;
-              padding: 40px;
-              border-radius: 8px;
-              box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-            }
-            .header {
-              text-align: center;
-              margin-bottom: 30px;
-            }
-            .logo {
-              font-size: 32px;
-              font-weight: bold;
-              color: #000;
-              margin-bottom: 10px;
-            }
-            .subtitle {
-              color: #666;
-              font-size: 16px;
-            }
-            .content {
-              margin-bottom: 30px;
-            }
-            .footer {
-              text-align: center;
-              color: #666;
-              font-size: 14px;
-              border-top: 1px solid #eee;
-              padding-top: 20px;
-            }
-            .highlight {
-              background-color: #f8f9fa;
-              padding: 20px;
-              border-radius: 6px;
-              border-left: 4px solid #007bff;
-              margin: 20px 0;
-            }
-          </style>
-        </head>
-        <body>
-          <div class="container">
-            <div class="header">
-              <div class="logo">clarq</div>
-              <div class="subtitle">Revolutionize the way you prompt</div>
-            </div>
-            
-            <div class="content">
-              <h2>Welcome to the Clarq waitlist!</h2>
-              
-              <p>Hi there,</p>
-              
-              <p>Thank you for signing up for Clarq! We're excited to have you join our community of early adopters who are ready to revolutionize the way they interact with AI.</p>
-              
-              <div class="highlight">
-                <strong>What's next?</strong><br>
-                We'll keep you updated on our progress and notify you as soon as Clarq is ready for you to try. You'll be among the first to experience our innovative prompting platform.
-              </div>
-              
-              <p>In the meantime, feel free to reach out to us at <a href="mailto:info@clarq.ca">info@clarq.ca</a> if you have any questions.</p>
-              
-              <p>Best regards,<br>The Clarq Team</p>
-            </div>
-            
-            <div class="footer">
-              <p>Based in Toronto</p>
-              <p>© 2024 Clarq. All rights reserved.</p>
-            </div>
-          </div>
-        </body>
-        </html>
-      `,
-      text: `
-Welcome to Clarq - You're on the waitlist!
+// Plain text email template - identical to server.js
+const textTemplate = `Welcome to Clarq - You're on the waitlist!
 
 Hi there,
 
@@ -130,8 +21,29 @@ Best regards,
 The Clarq Team
 
 Based in Toronto
-© 2024 Clarq. All rights reserved.
-      `
+© 2025 Clarq. All rights reserved.`;
+
+// Email validation regex
+const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+export default async function handler(req, res) {
+  if (req.method !== 'POST') {
+    return res.status(405).json({ error: 'Method not allowed' });
+  }
+
+  try {
+    const { email } = req.body;
+
+    if (!email || !emailRegex.test(email)) {
+      return res.status(400).json({ error: 'Invalid email format' });
+    }
+
+    const { data, error } = await resend.emails.send({
+      from: 'clarq <info@clarq.ca>',
+      to: [email],
+      subject: 'clarq waitlist - you\'re in!',
+      html: emailTemplate,
+      text: textTemplate
     });
 
     if (error) {

@@ -7,17 +7,8 @@
   let clarqAnimationComplete = false;
   let started = false;
 
-  // --- smooth scroll-driven color inversion (light -> dark) -----------------
-  // Start/end grayscale targets (RGB). Start near #e4e4e4 and #111 to pure black/white
-  const START_BG_R = 228, START_BG_G = 228, START_BG_B = 228; // Light grey
-  const START_INK = 17;
-  const END_BG_R = 0, END_BG_G = 0, END_BG_B = 0; 
-  const END_INK = 255;
-
-  // Second transition: Black → Your New Color
-  const SECOND_START_R = 0, SECOND_START_G = 0, SECOND_START_B = 0;  // Start from black
-  const SECOND_END_R = 33, SECOND_END_G = 33, SECOND_END_B = 33;    // Dark charcoal gray
-  const SECOND_START_INK = 255, SECOND_END_INK = 255;               // Keep text white
+  // --- iOS-Safe Color Scroll System (replaces old GSAP color system) ---
+  // The color scroll functionality is now handled by the separate colorScroll.js module
 
 
   // GSAP-driven scroll expansion (initialized after start)
@@ -32,6 +23,8 @@
   function handOffToSection(){
     if (handedOff) return;
     handedOff = true;
+    
+    console.log('🏁 Starting handoff to section');
 
     const before = brand.getBoundingClientRect();
     const beforeCx = centerX(before);
@@ -40,11 +33,25 @@
     intro.style.position = 'relative';
     intro.style.inset = '';
     intro.style.height = '100vh';
-    intro.style.background = 'transparent';
+    intro.style.background = 'var(--bg)'; // Keep background visible
     intro.style.cursor = 'default';
     intro.style.zIndex = '0';
     intro.style.pointerEvents = 'none';
     intro.style.width = '100vw'; // match fixed phase width
+    intro.style.touchAction = 'auto'; // Ensure touch events work
+    
+    // Release intro overlay for iOS scroll compatibility
+    intro.classList.add('done');
+    
+    // Force scroll to be enabled
+    document.body.style.overflow = 'auto';
+    document.documentElement.style.overflow = 'auto';
+    
+    console.log('📋 Intro element updated:', {
+      position: intro.style.position,
+      height: intro.style.height,
+      background: intro.style.background
+    });
 
     // Switch brand to absolute inside intro (same top/left)
     brand.style.position = 'absolute';
@@ -66,6 +73,8 @@
     if (started) return;
     started = true;
     intro.classList.add('started');
+    
+    console.log('🎬 CLARQ animation started');
 
     // Show scroll cue with same timing as "BASED IN TORONTO"
     setTimeout(() => {
@@ -75,8 +84,14 @@
       }
     }, 200); // Same .2s delay as location text
 
-    setTimeout(()=>{ clarqAnimationComplete = true; }, 1100); // Mark animation complete
-    setTimeout(handOffToSection, 1100);
+    setTimeout(()=>{ 
+      clarqAnimationComplete = true; 
+      console.log('✅ CLARQ animation complete');
+    }, 1100); // Mark animation complete
+    setTimeout(() => {
+      console.log('🔄 Handing off to section');
+      handOffToSection();
+    }, 1100);
   }
 
   function onScroll(){
@@ -156,94 +171,23 @@
     }, { passive: true });
   }
 
-  // First color transition - Light Grey → Black
-  function initGsapColor(){
-    if (!window.gsap || !window.ScrollTrigger) return;
-    gsap.registerPlugin(ScrollTrigger);
-    
-    // Mobile-optimized settings
-    const mobile = isMobile();
-    const scrubValue = mobile ? 0.3 : 0.1; // Slower scrub for mobile
-    const refreshRate = mobile ? 60 : 30; // Lower refresh rate for mobile
-    
-    const tl = gsap.timeline({
-      defaults: { ease: 'none' },
-      scrollTrigger: {
-        trigger: document.documentElement,
-        start: 'top top',
-        end: () => '+=' + (window.innerHeight * 0.08), // 8% of viewport for transition
-        scrub: scrubValue,
-        invalidateOnRefresh: true,
-        refreshPriority: mobile ? -1 : 0, // Lower priority on mobile
-        onUpdate: (self) => {
-          const t = self.progress;
-          const bgR = Math.round(START_BG_R + (END_BG_R - START_BG_R) * t);
-          const bgG = Math.round(START_BG_G + (END_BG_G - START_BG_G) * t);
-          const bgB = Math.round(START_BG_B + (END_BG_B - START_BG_B) * t);
-          const fg = Math.round(START_INK + (END_INK - START_INK) * t);
-          
-          const bgColor = `rgb(${bgR}, ${bgG}, ${bgB})`;
-          const fgColor = `rgb(${fg}, ${fg}, ${fg})`;
-          
-          document.documentElement.style.setProperty('--bg', bgColor);
-          document.documentElement.style.setProperty('--ink', fgColor);
-          document.documentElement.style.setProperty('--ink-rgb', `${fg}, ${fg}, ${fg}`);
-          document.documentElement.style.backgroundColor = bgColor;
-          document.documentElement.style.color = fgColor;
-          document.body.style.backgroundColor = bgColor;
-          document.body.style.color = fgColor;
-        }
-      }
-    });
-    
-    tl.to({}, { duration: 1 });
-  }
-
-  // Second color transition - add this as a separate function
-  function initSecondColorTransition(){
-    if (!window.gsap || !window.ScrollTrigger) return;
-    
-    // Mobile-optimized settings
-    const mobile = isMobile();
-    const scrubValue = mobile ? 0.3 : 0.1; // Slower scrub for mobile
-    
-    const tl2 = gsap.timeline({
-      defaults: { ease: 'none' },
-      scrollTrigger: {
-        trigger: document.documentElement,
-        start: () => window.innerHeight * 0.95, 
-        end: () => '+=' + (window.innerHeight * 0.3), 
-        scrub: scrubValue,
-        invalidateOnRefresh: true,
-        refreshPriority: mobile ? -1 : 0, // Lower priority on mobile
-        onUpdate: (self) => {
-          const t = self.progress;
-          const bgR = Math.round(SECOND_START_R + (SECOND_END_R - SECOND_START_R) * t);
-          const bgG = Math.round(SECOND_START_G + (SECOND_END_G - SECOND_START_G) * t);
-          const bgB = Math.round(SECOND_START_B + (SECOND_END_B - SECOND_START_B) * t);
-          const fg = Math.round(SECOND_START_INK + (SECOND_END_INK - SECOND_START_INK) * t);
-          
-          const bgColor = `rgb(${bgR}, ${bgG}, ${bgB})`;
-          const fgColor = `rgb(${fg}, ${fg}, ${fg})`;
-          
-          document.documentElement.style.setProperty('--bg', bgColor);
-          document.documentElement.style.setProperty('--ink', fgColor);
-          document.documentElement.style.setProperty('--ink-rgb', `${fg}, ${fg}, ${fg}`);
-          document.documentElement.style.backgroundColor = bgColor;
-          document.documentElement.style.color = fgColor;
-          document.body.style.backgroundColor = bgColor;
-          document.body.style.color = fgColor;
-        }
-      }
-    });
-    
-    tl2.to({}, { duration: 1 });
-  }
+  // --- iOS-Safe Color Scroll System (replaces old GSAP color system) ---
+  // The color scroll functionality is now handled by the separate colorScroll.js module
 
   intro.addEventListener('click', startExperience, {passive:true});
   // Use throttled scroll for better mobile performance
   const throttledScroll = throttle(onScroll, isMobile() ? 16 : 8); // ~60fps on mobile, ~120fps on desktop
   window.addEventListener('scroll', throttledScroll, {passive:true});
+  
+  // Fallback: ensure scroll is enabled after a delay
+  setTimeout(() => {
+    if (!handedOff) {
+      console.log('⚠️ Fallback: forcing scroll enable');
+      document.body.style.overflow = 'auto';
+      document.documentElement.style.overflow = 'auto';
+      handOffToSection();
+    }
+  }, 3000); // 3 second fallback
   // Start immediately if user lands mid-scroll (browser restores scroll),
   // but do not toggle theme until the user scrolls.
   if (window.scrollY > 0) {
@@ -253,16 +197,7 @@
   // Initialize mobile viewport fix first
   initMobileViewportFix();
 
-  // Initialize both color systems
-  if (document.readyState === 'complete' || document.readyState === 'interactive') {
-    initGsapColor();
-    initSecondColorTransition();
-  } else {
-    window.addEventListener('load', () => { 
-      initGsapColor(); 
-      initSecondColorTransition();
-    });
-  }
+  // Color scroll system is now handled by the separate colorScroll.js module
 
   // Initialize veil on load
   if (veil) veil.style.opacity = '0';

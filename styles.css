@@ -1,5 +1,5 @@
 :root { 
-  --bg:#e4e4e4; --ink:#111; --revealH:1.1em; --stagger:90ms; --handoff-dx:0px;
+  --bg:#e4e4e4; --ink:#111; --ink-rgb: 17, 17, 17; --revealH:1.1em; --stagger:90ms; --handoff-dx:0px;
   
   /* ChatGPT section variables */
   --ref-w: 815px;
@@ -32,8 +32,10 @@ body::-webkit-scrollbar {
 
 body{
   margin:0; background:var(--bg); color:var(--ink);
-  font-family:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,"Apple Color Emoji","Segoe UI Emoji"
-  ;transition: background-color .5s ease, color .5s ease
+  font-family:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,"Apple Color Emoji","Segoe UI Emoji";
+  /* No transitions - instant color response for maximum smoothness */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 /* Full-page blending overlay that smoothly inverts the scene */
@@ -43,12 +45,21 @@ body{
 }
 
 /* Dark theme toggled by scroll only */
-body.theme-dark{ --bg:#111; --ink:#ffffff }
+body.theme-dark{ --bg:#111; --ink:#ffffff; --ink-rgb: 255, 255, 255 }
 
 /* INTRO starts as a fixed overlay; becomes a normal section on handoff */
 .intro{
   position:fixed; inset:0; z-index:10; background:var(--bg);
   display:grid; place-items:center; cursor:pointer; width:100vw;
+  transition: background-color .35s linear;
+}
+
+/* Release intro overlay so scroll reaches page */
+.intro.done { 
+  pointer-events: none !important; 
+  touch-action: auto !important; 
+  position: relative !important;
+  z-index: 0 !important;
 }
 .intro-content{ display:flex; flex-direction:column; align-items:center; gap:6px; }
 
@@ -95,23 +106,111 @@ body.theme-dark{ --bg:#111; --ink:#ffffff }
 .intro.started .ch{animation:rise 800ms cubic-bezier(.2,.7,.2,1) forwards; animation-delay:calc(var(--i)*var(--stagger))}
 .intro.started .brand-clip{animation:clipOpen 900ms cubic-bezier(.2,.7,.2,1) forwards}
 
-/* Page content */
+/* Ultimate smoothness page content */
 .content-section{
-  min-height:60vh; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:20rem 2rem 45vh 2rem; background:var(--bg)
+  min-height:150vh; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:8rem 2rem 35vh 2rem; background:var(--bg);
+  /* Ultimate mobile performance */
+  touch-action: pan-y;
+  transform: translateZ(0);
+  will-change: background-color, color;
+  /* No transitions - instant color response */
+  /* Ultimate GPU optimization */
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  contain: layout style paint;
+  /* Ultimate smoothness */
+  -webkit-transform: translateZ(0);
+  perspective: 1000px;
 }
 .tagline{text-align:center}
-.tagline .line{font-weight:600; font-size:clamp(30px,10vw,100px); line-height:1.1; margin:0}
+.tagline .line{font-weight:600; font-size:clamp(30px,10vw,100px); line-height:1.1; margin:0; background:transparent !important}
 
 @media (prefers-reduced-motion:reduce){
   .intro.started .ch{animation:none; transform:translateY(0)}
   .intro.started .brand-clip{animation:none; height:var(--revealH)}
 }
 
-/* Force-unify backgrounds and text across typical layout wrappers to prevent blocky fades */
+/* Mobile-specific instant response optimizations */
+@media (max-width: 768px) {
+  /* NO transitions - instant color changes for maximum smoothness */
+  html, body, #__next, main, header, footer, section, article, aside, div {
+    /* Instant color response for ultimate smoothness */
+  }
+  
+  body {
+    /* Instant color response for ultimate smoothness */
+  }
+  
+  *, *::before, *::after {
+    /* Instant color response for ultimate smoothness */
+  }
+  
+  input, button, textarea, select {
+    /* Instant color response for ultimate smoothness */
+  }
+  
+  .content-section {
+    /* Ultimate smoothness for entire scroll range */
+    min-height: 120vh;
+    padding: 6rem 1.5rem 30vh 1.5rem;
+  }
+}
+
+/* Instant color response - maximum smoothness */
 html, body, #__next, main, header, footer, section, article, aside, div{
   background-color: var(--bg) !important;
   color: var(--ink) !important;
-  transition: background-color .35s linear, color .35s linear;
+  /* No transitions - instant color changes for maximum smoothness */
+}
+
+/* Instant text color inheritance */
+*, *::before, *::after {
+  color: inherit;
+  background-color: transparent !important;
+  /* No transitions - instant color response */
+}
+
+/* Instant form elements */
+input, button, textarea, select {
+  background-color: transparent !important;
+  color: inherit !important;
+  /* No transitions - instant color response */
+}
+
+/* Ultimate mobile performance optimization */
+html, body { 
+  overflow-y: auto !important; 
+  overflow-x: hidden !important;
+  height: auto !important;
+  min-height: 100vh !important;
+  -webkit-overflow-scrolling: touch !important;
+  /* Ultimate mobile scroll behavior */
+  overscroll-behavior: none !important;
+  touch-action: pan-y !important;
+  /* Ultimate GPU acceleration */
+  transform: translateZ(0);
+  will-change: background-color, color;
+  backface-visibility: hidden;
+  perspective: 1000px;
+  /* Ultimate mobile touch optimizations */
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  /* Ultimate mobile performance */
+  contain: layout style paint;
+  scroll-behavior: auto;
+  /* Ultimate mobile-specific optimizations */
+  -webkit-transform: translateZ(0);
+  -webkit-backface-visibility: hidden;
+  -webkit-perspective: 1000px;
+  /* Ultimate mobile rendering */
+  image-rendering: optimizeSpeed;
+  image-rendering: -webkit-optimize-contrast;
+  /* Ultimate smoothness optimizations */
+  -webkit-font-smoothing: subpixel-antialiased;
+  font-smooth: always;
+  text-rendering: optimizeSpeed;
 }
 
 /* ChatGPT section styling */
@@ -236,7 +335,7 @@ html, body, #__next, main, header, footer, section, article, aside, div{
   }
 
   /* Center heading on mobile and make larger */
-  #chatgpt-section h1 { font-size: clamp(18px, 4vw, 24px) !important; text-align: center; margin: 0 0 var(--gap) 0; }
+  #chatgpt-section h1 { font-size: clamp(18px, 4vw, 24px) !important; text-align: center; margin: 0 0 var(--gap) 0; background: transparent !important; }
 
   /* Let the page end shortly after the signup sits near the middle */
   .content-section { 
@@ -538,6 +637,10 @@ html, body, #__next, main, header, footer, section, article, aside, div{
   * { 
     transition: none !important; 
     animation: none !important; 
+  }
+  
+  .bg-layer { 
+    transition: none !important; 
   }
   
   .pulse-dot::before {

@@ -131,7 +131,7 @@
       || ((hasTouch || coarsePointer || noHover) && isNarrow);
   }
 
-  // Throttle utility for performance
+  // Optimized throttle utility for performance
   function throttle(func, limit) {
     let inThrottle;
     return function() {
@@ -175,8 +175,8 @@
   // The color scroll functionality is now handled by the separate colorScroll.js module
 
   intro.addEventListener('click', startExperience, {passive:true});
-  // Use throttled scroll for better mobile performance
-  const throttledScroll = throttle(onScroll, isMobile() ? 16 : 8); // ~60fps on mobile, ~120fps on desktop
+  // Use optimized throttled scroll for better performance
+  const throttledScroll = throttle(onScroll, 16); // ~60fps is sufficient for all devices
   window.addEventListener('scroll', throttledScroll, {passive:true});
   
   // Fallback: ensure scroll is enabled after a delay
@@ -532,38 +532,29 @@
       enableExpand();
     }, 4000); 
 
-    // Simple immediate morph function
+    // Optimized fade-out function - smooth transition
     const morphToPill = () => {
       if (!enabled || expanded) return;
       expanded = true;
       
-      console.log('🎯 MORPHING TO PILL NOW!');
-      const mouse = cue.querySelector('.mouse');
-      const pillNav = cue.querySelector('.pillNav');
+      console.log('🎯 HIDING MOUSE ICON - SMOOTH FADE OUT');
       
-      if (mouse && pillNav) {
-        // Add class and force animation immediately
-        cue.classList.add('is-expanded');
-        
-        // Force the animation with direct styles for immediate effect
-        mouse.style.transform = 'scaleX(11.8) scaleY(1.1)';
-        mouse.style.opacity = '0';
-        mouse.style.transition = 'transform 0.28s ease, opacity 0.28s ease';
-        
-        pillNav.style.opacity = '1';
-        pillNav.style.transform = 'none';
-        pillNav.style.transition = 'opacity 0.28s ease, transform 0.28s ease';
-        
-        cue.style.pointerEvents = 'auto';
-        
-        console.log('✅ Animation triggered successfully!');
+      // Smooth fade out with transition
+      cue.style.opacity = '0';
+      cue.style.transform = 'translateX(-50%) translateY(20px) translate3d(0, 0, 0)';
+      cue.style.pointerEvents = 'none';
+      
+      console.log('✅ Mouse icon fading out smoothly!');
+      
+      // Remove scroll listener immediately to prevent further calls
+      if (scrollListener) {
+        window.removeEventListener("scroll", scrollListener, { passive: true });
+        scrollListener = null;
       }
-      
-      // Remove scroll listener immediately
-      window.removeEventListener("scroll", checkScroll);
     };
 
-    // Simple scroll position check - triggers immediately
+    // Optimized scroll position check - single listener with efficient threshold
+    let scrollListener = null;
     const checkScroll = () => {
       if (!enabled || expanded) return;
       
@@ -578,17 +569,19 @@
     };
 
     if (expandOnAnyScroll) {
-      console.log('✨ Adding immediate scroll trigger at 600px');
-      // Use throttled scroll for better performance
-      const throttledCheckScroll = throttle(checkScroll, isMobile() ? 16 : 8);
-      window.addEventListener("scroll", throttledCheckScroll, { passive: true });
+      console.log('✨ Adding optimized scroll trigger at 600px');
+      // Use a single, efficient scroll listener with passive option
+      scrollListener = throttle(checkScroll, 16); // ~60fps is sufficient
+      window.addEventListener("scroll", scrollListener, { passive: true });
     }
 
     // Clean API (optional)
     return {
       expand: morphToPill,
       destroy() {
-        window.removeEventListener("scroll", checkScroll);
+        if (scrollListener) {
+          window.removeEventListener("scroll", scrollListener, { passive: true });
+        }
         window.removeEventListener("clarq:finished", enableExpand);
       }
     };
@@ -660,19 +653,25 @@
 
     // Teardown to prevent duplicate listeners
     const teardown = () => {
-      window.removeEventListener('scroll', onScrollCheck);
+      if (fadeOutScrollListener) {
+        window.removeEventListener('scroll', fadeOutScrollListener, { passive: true });
+        fadeOutScrollListener = null;
+      }
       if (observer) {
         observer.disconnect();
         observer = null;
       }
     };
 
+    // Use a single throttled scroll listener
+    let fadeOutScrollListener = null;
+
     // Init
     const start = () => {
       if (cfg.useSentinel) setupObserver();
-      // Use throttled scroll for better performance
-      const throttledScrollCheck = throttle(onScrollCheck, isMobile() ? 16 : 8);
-      window.addEventListener('scroll', throttledScrollCheck, { passive: true });
+      // Use a single throttled scroll listener for better performance
+      fadeOutScrollListener = throttle(onScrollCheck, 16); // ~60fps is sufficient
+      window.addEventListener('scroll', fadeOutScrollListener, { passive: true });
       onScrollCheck();
     };
 

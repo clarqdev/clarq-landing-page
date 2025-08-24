@@ -36,6 +36,8 @@ body{
   /* No transitions - instant color response for maximum smoothness */
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  /* Ensure instant color changes */
+  transition: none;
 }
 
 /* Full-page blending overlay that smoothly inverts the scene */
@@ -47,11 +49,16 @@ body{
 /* Dark theme toggled by scroll only */
 body.theme-dark{ --bg:#111; --ink:#ffffff; --ink-rgb: 255, 255, 255 }
 
+/* Ensure synchronized color changes for main elements */
+.intro, .brand, .location-text, .content-section {
+  transition: none !important;
+}
+
 /* INTRO starts as a fixed overlay; becomes a normal section on handoff */
 .intro{
   position:fixed; inset:0; z-index:10; background:var(--bg);
   display:grid; place-items:center; cursor:pointer; width:100vw;
-  transition: background-color .35s linear;
+  /* Remove transition to make color change instant and synchronized */
 }
 
 /* Release intro overlay so scroll reaches page */
@@ -73,7 +80,7 @@ body.theme-dark{ --bg:#111; --ink:#ffffff; --ink-rgb: 255, 255, 255 }
   position:fixed; top:40px; left:40px; z-index:11;
   font-weight:500; font-size:clamp(8px,1.2vw,10px); 
   opacity:0; transform:translateY(10px);
-  transition:opacity .6s ease, transform .6s ease, color .35s linear;
+  transition:opacity .6s ease, transform .6s ease; /* Remove color transition for instant sync */
   background:transparent !important; background-color:transparent !important;
   color: var(--ink);
 }
@@ -97,6 +104,7 @@ body.theme-dark{ --bg:#111; --ink:#ffffff; --ink-rgb: 255, 255, 255 }
   border:none; outline:none; box-shadow:none; background:transparent;
   -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
   backface-visibility: hidden; transform-style: preserve-3d;
+  color: var(--ink); /* Explicit color to ensure synchronization */
 }
 .brand-clip{display:block; overflow:hidden; height:0; white-space:nowrap; width:100vw; text-align:center; border:none; outline:none; box-shadow:none; background:transparent; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; backface-visibility: hidden;}
 .ch{display:inline-block; transform:translateY(100%); will-change:transform; border:none; outline:none; box-shadow:none; background:transparent; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; backface-visibility: hidden;}
@@ -675,16 +683,17 @@ html, body {
   z-index: 40;
   pointer-events: none;  /* becomes auto after expand */
   opacity: 0;
-  transform: translateX(-50%) translateY(10px);
-  transition: opacity .35s linear, transform .35s linear;
+  transform: translateX(-50%) translateY(10px) translate3d(0, 0, 0); /* Hardware acceleration */
+  transition: opacity .6s ease, transform .6s ease; /* Smooth fade transition */
   background: transparent !important;
   /* Ensure no background appears */
+  will-change: transform, opacity; /* Optimize for animations */
 }
 
 /* Show on start - matches "BASED IN TORONTO" fade timing */
 #scrollCueSection #scrollCue.fade-in {
   opacity: 1;
-  transform: translateX(-50%) translateY(0);
+  transform: translateX(-50%) translateY(0) translate3d(0, 0, 0); /* Hardware acceleration */
   transition: opacity .6s ease .2s, transform .6s ease .2s;
   background: transparent !important;
   /* Ensure transparent during fade-in too */
@@ -693,7 +702,7 @@ html, body {
 /* Fade out when reaching signup section - MUST override fade-in */
 #scrollCueSection #scrollCue.fade-out {
   opacity: 0 !important;
-  transform: translateX(-50%) translateY(20px) !important;
+  transform: translateX(-50%) translateY(20px) translate3d(0, 0, 0) !important; /* Hardware acceleration */
   transition: opacity 0.8s ease, transform 0.8s ease !important;
   pointer-events: none !important;
   transition-delay: 0s !important;
@@ -703,7 +712,7 @@ html, body {
 #scrollCueSection #scrollCue.fade-in.fade-out,
 #scrollCueSection #scrollCue.is-expanded.fade-out {
   opacity: 0 !important;
-  transform: translateX(-50%) translateY(20px) !important;
+  transform: translateX(-50%) translateY(20px) translate3d(0, 0, 0) !important; /* Hardware acceleration */
   transition: opacity 0.8s ease, transform 0.8s ease !important;
   transition-delay: 0s !important;
 }
@@ -722,6 +731,8 @@ html, body {
   background-image: none !important;
   box-shadow: none !important;
   transition: transform .28s ease, opacity .2s ease, border-color .35s linear;
+  will-change: transform, opacity;
+  transform: translate3d(0, 0, 0); /* Force hardware acceleration */
 }
 
 #scrollCueSection .wheel {
@@ -747,7 +758,7 @@ html, body {
 #scrollCueSection .pillNav {
   position: absolute;
   inset: 0;
-  display: flex;
+  display: none; /* Hide pill nav since no navigation links */
   align-items: center;
   justify-content: center;
   gap: 28px;
@@ -757,9 +768,10 @@ html, body {
   background: rgba(var(--ink-rgb, 255, 255, 255), 0.06);
   border: 1px solid rgba(var(--ink-rgb, 255, 255, 255), 0.1);
   opacity: 0;
-  transform: scale(.6);
+  transform: scale(.6) translate3d(0, 0, 0); /* Force hardware acceleration */
   transition: opacity .18s ease, transform .28s ease, background-color .35s linear, border-color .35s linear;
   pointer-events: none;
+  will-change: transform, opacity;
 }
 
 #scrollCueSection .pillNav a {
@@ -777,13 +789,13 @@ html, body {
 }
 
 #scrollCueSection #scrollCue.is-expanded .mouse {
-  transform: scaleX(11.8) scaleY(1.1);   /* morph illusion */
+  transform: scaleX(11.8) scaleY(1.1) translate3d(0, 0, 0);   /* morph illusion with hardware acceleration */
   opacity: 0;                             /* fade mouse out as pill fades in */
 }
 
 #scrollCueSection #scrollCue.is-expanded .pillNav {
   opacity: 1;
-  transform: none;
+  transform: translate3d(0, 0, 0); /* Hardware accelerated reset */
 }
 
 /* Reduced motion: no animation */

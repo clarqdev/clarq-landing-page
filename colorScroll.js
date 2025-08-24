@@ -181,7 +181,7 @@ const startManualDriver = () => {
       if (colorIndex !== lastColorIndex) {
         const currentColors = colorLookup[colorIndex];
         
-        // Instant color update with batched DOM writes
+        // Instant color update with batched DOM writes for perfect synchronization
         style.setProperty('--bg', currentColors.bg);
         style.setProperty('--ink', currentColors.fg);
         style.setProperty('--ink-rgb', currentColors.rgb);

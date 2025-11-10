@@ -1,110 +1,8 @@
 (function(){
-  const intro = document.getElementById('intro');
-  const brand = document.getElementById('brand');
-  const veil = document.getElementById('invert-veil');
+  document.body.style.overflow = 'auto';
+  document.documentElement.style.overflow = 'auto';
 
-  let handedOff = false;
-  let clarqAnimationComplete = false;
-  let started = false;
-
-  // --- iOS-Safe Color Scroll System (replaces old GSAP color system) ---
-  // The color scroll functionality is now handled by the separate colorScroll.js module
-
-
-  // GSAP-driven scroll expansion (initialized after start)
-
-  function centerX(rect){ return rect.left + rect.width / 2; }
-
-  // Seamless handoff with pixel-perfect compensation:
-  // 1) Measure brand center in viewport coords.
-  // 2) Demote intro to normal section and switch brand to absolute.
-  // 3) Measure new center and set --handoff-dx so the visual position
-  //    (every letter) stays exactly where the animation ended.
-  function handOffToSection(){
-    if (handedOff) return;
-    handedOff = true;
-    
-    console.log('🏁 Starting handoff to section');
-
-    const before = brand.getBoundingClientRect();
-    const beforeCx = centerX(before);
-
-    // Demote overlay to a 100vh in-flow section
-    intro.style.position = 'relative';
-    intro.style.inset = '';
-    intro.style.height = '100vh';
-    intro.style.background = 'var(--bg)'; // Keep background visible
-    intro.style.cursor = 'default';
-    intro.style.zIndex = '0';
-    intro.style.pointerEvents = 'none';
-    intro.style.width = '100vw'; // match fixed phase width
-    intro.style.touchAction = 'auto'; // Ensure touch events work
-    
-    // Release intro overlay for iOS scroll compatibility
-    intro.classList.add('done');
-    
-    // Force scroll to be enabled
-    document.body.style.overflow = 'auto';
-    document.documentElement.style.overflow = 'auto';
-    
-    console.log('📋 Intro element updated:', {
-      position: intro.style.position,
-      height: intro.style.height,
-      background: intro.style.background
-    });
-
-    // Switch brand to absolute inside intro (same top/left)
-    brand.style.position = 'absolute';
-    brand.style.top = '50%';
-    brand.style.left = '50%';
-
-    // Next frame: measure and compensate any delta
-    requestAnimationFrame(()=>{
-      const after = brand.getBoundingClientRect();
-      const afterCx = centerX(after);
-      const dx = Math.round((beforeCx - afterCx) * 1000) / 1000; // subpixel-precise
-      brand.style.setProperty('--handoff-dx', dx + 'px');
-
-      // Keep the scroll hint visible for dynamic expansion during scroll
-    });
-  }
-
-  function startExperience(){
-    if (started) return;
-    started = true;
-    intro.classList.add('started');
-    
-    console.log('🎬 CLARQ animation started');
-
-    // Show scroll cue with same timing as "BASED IN TORONTO"
-    setTimeout(() => {
-      const scrollCue = document.querySelector('#scrollCue');
-      if (scrollCue) {
-        scrollCue.classList.add('fade-in');
-      }
-    }, 200); // Same .2s delay as location text
-
-    setTimeout(()=>{ 
-      clarqAnimationComplete = true; 
-      console.log('✅ CLARQ animation complete');
-    }, 1100); // Mark animation complete
-    setTimeout(() => {
-      console.log('🔄 Handing off to section');
-      handOffToSection();
-    }, 1100);
-  }
-
-  function onScroll(){
-    // If user scrolls before clicking, auto-start experience
-    if (!started && window.scrollY > 0) startExperience();
-    // Handle first scroll for handoff
-    if (window.scrollY > 8) handOffToSection();
-  }
-
-
-  // Mobile detection
   function isMobile() {
-    // Prefer UA Client Hints when available (Chrome/Edge/Android)
     const uaData = navigator.userAgentData;
     if (uaData && typeof uaData.mobile === 'boolean') {
       return uaData.mobile;
@@ -115,14 +13,11 @@
     const coarsePointer = window.matchMedia ? window.matchMedia('(pointer: coarse)').matches : false;
     const noHover = window.matchMedia ? window.matchMedia('(hover: none)').matches : false;
 
-    // iPadOS can masquerade as macOS; detect via touch capability on MacIntel
     const isIPadOS = hasTouch && navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
 
-    // Classic UA fallbacks
     const isMobileUA = /Android|iPhone|iPod|IEMobile|Opera Mini/i.test(ua);
     const isTabletUA = /iPad|Tablet|PlayBook|Kindle|Silk/i.test(ua);
 
-    // Size heuristic as last resort to avoid desktop false-positives
     const isNarrow = Math.min(window.innerWidth || 0, window.innerHeight || 0) <= 815;
 
     return isIPadOS
@@ -131,25 +26,9 @@
       || ((hasTouch || coarsePointer || noHover) && isNarrow);
   }
 
-  // Optimized throttle utility for performance
-  function throttle(func, limit) {
-    let inThrottle;
-    return function() {
-      const args = arguments;
-      const context = this;
-      if (!inThrottle) {
-        func.apply(context, args);
-        inThrottle = true;
-        setTimeout(() => inThrottle = false, limit);
-      }
-    }
-  }
-
-  // Mobile viewport height fix - handle address bar showing/hiding
   function initMobileViewportFix() {
     if (!isMobile()) return;
     
-    // Set initial viewport height
     const setVh = () => {
       const vh = window.innerHeight * 0.01;
       document.documentElement.style.setProperty('--vh', `${vh}px`);
@@ -157,53 +36,20 @@
     
     setVh();
     
-    // Update on resize (when address bar shows/hides)
     let resizeTimer;
     window.addEventListener('resize', () => {
       clearTimeout(resizeTimer);
       resizeTimer = setTimeout(() => {
         setVh();
-        // Refresh ScrollTrigger after viewport change
-        if (window.ScrollTrigger) {
-          window.ScrollTrigger.refresh();
-        }
       }, 100);
     }, { passive: true });
   }
 
-  // --- iOS-Safe Color Scroll System (replaces old GSAP color system) ---
-  // The color scroll functionality is now handled by the separate colorScroll.js module
-
-  intro.addEventListener('click', startExperience, {passive:true});
-  // Use optimized throttled scroll for better performance
-  const throttledScroll = throttle(onScroll, 16); // ~60fps is sufficient for all devices
-  window.addEventListener('scroll', throttledScroll, {passive:true});
-  
-  // Fallback: ensure scroll is enabled after a delay
-  setTimeout(() => {
-    if (!handedOff) {
-      console.log('⚠️ Fallback: forcing scroll enable');
-      document.body.style.overflow = 'auto';
-      document.documentElement.style.overflow = 'auto';
-      handOffToSection();
-    }
-  }, 3000); // 3 second fallback
-  // Start immediately if user lands mid-scroll (browser restores scroll),
-  // but do not toggle theme until the user scrolls.
-  if (window.scrollY > 0) {
-    startExperience();
-    onScroll();
-  }
-  // Initialize mobile viewport fix first
+  // Initialize mobile viewport fix
   initMobileViewportFix();
 
-  // Color scroll system is now handled by the separate colorScroll.js module
-
-  // Initialize veil on load
-  if (veil) veil.style.opacity = '0';
-
-  // Initialize CSS custom properties for scroll cue colors
-  document.documentElement.style.setProperty('--ink-rgb', '17, 17, 17'); // Initial dark ink color
+  // Initialize CSS custom properties for colors
+  document.documentElement.style.setProperty('--ink-rgb', '255, 255, 255'); // Initial white ink color
 
   // ===== EMAIL CONFIRMATION CONFIGURATION =====
   
@@ -239,7 +85,6 @@
       return false;
     }
     
-    // Basic RFC-like regex + length check
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     return emailRegex.test(email.trim()) && email.trim().length <= 254;
   }
@@ -251,7 +96,6 @@
    */
   function showPulse(container) {
     return new Promise((resolve) => {
-      // Check for reduced motion
       const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       
       if (prefersReducedMotion) {
@@ -281,7 +125,6 @@
    */
   function typeText(element, text, speed) {
     return new Promise((resolve) => {
-      // Check for reduced motion
       const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       
       if (prefersReducedMotion) {
@@ -344,7 +187,6 @@
   async function handleSubmit(event) {
     event.preventDefault();
     
-    // Double submit protection
     if (isSubmitting) return;
 
     const emailInput = document.getElementById('emailInput');
@@ -355,29 +197,22 @@
 
     const email = emailInput.value.trim();
     
-    // Clear previous messages
     hideError();
     responseArea.innerHTML = '';
 
-    // Validation
     if (!validateEmail(email)) {
       showError('Please enter a valid email address.');
       emailInput.focus();
       return;
     }
 
-    // Set submitting state
     isSubmitting = true;
     promptRow.setAttribute('data-state', 'submitting');
     emailInput.setAttribute('aria-busy', 'true');
 
     try {
-      // Show pulsating dot
       await showPulse(responseArea);
-      
-      // Send confirmation email using our server
-      console.log('Sending confirmation email to:', email);
-      
+            
       const response = await fetch(`${SERVER_URL}${EMAIL_ENDPOINT}`, {
         method: 'POST',
         headers: {
@@ -389,9 +224,7 @@
       const result = await response.json();
       
       if (!response.ok) {
-        console.error('Email server error:', result);
         
-        // Handle specific cases
         if (result.error && result.error.includes('already')) {
           showError('This email is already on our waitlist.');
         } else {
@@ -399,19 +232,13 @@
         }
         return;
       }
-      
-      console.log('Confirmation email sent successfully:', result);
-      
-      // Type out success message
+            
       await typeText(responseArea, SUCCESS_MESSAGE, TYPING_SPEED);
 
-      // Clear the input after successful submission
       emailInput.value = '';
       
     } catch (error) {
-      console.error('Signup error:', error);
       
-      // Handle specific error types
       if (error.message && error.message.includes('Failed to fetch')) {
         showError('Network error. Please check your connection and try again.');
       } else if (error.message && error.message.includes('duplicate')) {
@@ -420,17 +247,13 @@
         showError('Something went wrong. Please try again.');
       }
     } finally {
-      // Reset state
       isSubmitting = false;
       promptRow.setAttribute('data-state', 'idle');
       emailInput.setAttribute('aria-busy', 'false');
-      emailInput.focus(); // Return focus to input
+      emailInput.focus(); 
     }
   }
 
-  /**
-   * Initialize email signup functionality
-   */
   function initSignup() {
     const form = document.getElementById('signupForm');
     const emailInput = document.getElementById('emailInput');
@@ -440,24 +263,19 @@
       return;
     }
 
-    // Attach form submit handler
     form.addEventListener('submit', handleSubmit);
 
-    // Clear errors on input
     emailInput.addEventListener('input', () => {
       if (emailInput.value.trim().length > 0) {
         hideError();
       }
     });
 
-    // Accessibility: Announce when response area updates
     const responseArea = document.getElementById('responseArea');
     if (responseArea) {
-      // Observer for announcing completed messages to screen readers
       const observer = new MutationObserver((mutations) => {
         mutations.forEach((mutation) => {
           if (mutation.type === 'childList' && responseArea.querySelector('.typing-complete')) {
-            // Message is complete, screen reader will announce via aria-live
           }
         });
       });
@@ -466,218 +284,6 @@
     }
   }
 
-  // Initialize signup functionality
   initSignup();
-
-  // ===== SCROLL CUE FUNCTIONALITY =====
-  
-  /**
-   * Initialize scroll cue with mouse animation that morphs into pill nav
-   * @param {Object} config - Configuration options
-   * @param {string} config.clarqSelector - Selector for element whose animation indicates "intro running"
-   * @param {string} config.cueRoot - Scope root selector
-   * @param {boolean} config.expandOnAnyScroll - Whether to expand on any scroll
-   */
-  function initScrollCue({
-    clarqSelector = "#brand",              // Use brand selector since it's the CLARQ element
-    cueRoot = "#scrollCueSection",         
-    expandOnAnyScroll = true,
-  } = {}) {
-    console.log('initScrollCue called with:', { clarqSelector, cueRoot, expandOnAnyScroll });
-    const root = document.querySelector(cueRoot);
-    console.log('root element found:', root);
-    if (!root) return;
-    
-    const cue = root.querySelector("#scrollCue");
-    console.log('cue element found:', cue);
-    if (!cue) return;
-    
-    const mouse = cue.querySelector(".mouse");
-    const pill = cue.querySelector(".pillNav");
-    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    // Initially hidden - will fade in automatically when .intro.started is added via CSS animation
-    cue.style.display = "block"; // Show but invisible (opacity:0 in CSS)
-
-    // When Clarq intro finishes, allow expansion on first scroll
-    const clarq = document.querySelector(clarqSelector);
-    const enableExpand = () => {
-      if (enabled) return;
-      enabled = true;
-      // nothing else; we just wait for first scroll
-    };
-
-    let enabled = false, expanded = false;
-    console.log('Initial state - enabled:', enabled, 'expanded:', expanded);
-
-    // Prefer explicit custom event; fall back to animationend or timeout
-    window.addEventListener("clarq:finished", enableExpand, { once: true });
-    
-    // Listen for the existing clarqAnimationComplete variable instead of animationend
-    // since the existing code already tracks when animation is complete
-    const checkClarqComplete = () => {
-      console.log('Checking clarqAnimationComplete:', clarqAnimationComplete);
-      if (clarqAnimationComplete) {
-        console.log('CLARQ animation complete - enabling scroll cue');
-        enableExpand();
-        return;
-      }
-      setTimeout(checkClarqComplete, 100); // Check every 100ms
-    };
-    checkClarqComplete();
-    
-    // Safety fallback
-    setTimeout(() => {
-      console.log('Safety fallback - enabling scroll cue after 4 seconds');
-      enableExpand();
-    }, 4000); 
-
-    // Optimized fade-out function - smooth transition
-    const morphToPill = () => {
-      if (!enabled || expanded) return;
-      expanded = true;
-      
-      console.log('🎯 HIDING MOUSE ICON - SMOOTH FADE OUT');
-      
-      // Smooth fade out with transition
-      cue.style.opacity = '0';
-      cue.style.transform = 'translateX(-50%) translateY(20px) translate3d(0, 0, 0)';
-      cue.style.pointerEvents = 'none';
-      
-      console.log('✅ Mouse icon fading out smoothly!');
-      
-      // Remove scroll listener immediately to prevent further calls
-      if (scrollListener) {
-        window.removeEventListener("scroll", scrollListener, { passive: true });
-        scrollListener = null;
-      }
-    };
-
-    // Optimized scroll position check - single listener with efficient threshold
-    let scrollListener = null;
-    const checkScroll = () => {
-      if (!enabled || expanded) return;
-      
-      const scrollPosition = window.scrollY;
-      const triggerPoint = 600; // pixels from top - adjust this as needed
-      
-      // Trigger IMMEDIATELY when scroll position is reached
-      if (scrollPosition >= triggerPoint) {
-        console.log(`🚀 TRIGGER HIT! Scroll: ${scrollPosition}px >= ${triggerPoint}px`);
-        morphToPill();
-      }
-    };
-
-    if (expandOnAnyScroll) {
-      console.log('✨ Adding optimized scroll trigger at 600px');
-      // Use a single, efficient scroll listener with passive option
-      scrollListener = throttle(checkScroll, 16); // ~60fps is sufficient
-      window.addEventListener("scroll", scrollListener, { passive: true });
-    }
-
-    // Clean API (optional)
-    return {
-      expand: morphToPill,
-      destroy() {
-        if (scrollListener) {
-          window.removeEventListener("scroll", scrollListener, { passive: true });
-        }
-        window.removeEventListener("clarq:finished", enableExpand);
-      }
-    };
-  }
-
-  // Initialize scroll cue
-  console.log('About to initialize scroll cue');
-  const scrollCueResult = initScrollCue({ clarqSelector: "#brand" });
-  console.log('Scroll cue initialized, result:', scrollCueResult);
-
-  // ---- Scroll Cue Fade-Out Controller ----
-  (function initScrollCueFadeOut() {
-    const cue = document.querySelector('#scrollCue');
-    if (!cue) return;
-
-    // CONFIG: tweak as needed
-    const cfg = {
-      useSentinel: true,                    // use a precise trigger if available
-      sentinelSelector: '#chatgpt-section', // default to signup section which exists
-      thresholdPx: 200,                     // absolute distance fallback (trigger early)
-      thresholdPctOfVh: 0.35,               // relative distance fallback (35% of viewport height)
-      docProgress: 0.10,                    // also fade once 10% of document has been scrolled
-      lockOnce: true                        // keep hidden after first fade-out by default
-    };
-
-    let locked = false;
-    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    const fadeOut = () => {
-      if (locked && cfg.lockOnce) return;
-      cue.classList.add('fade-out');
-      cue.style.pointerEvents = 'none';
-      if (cfg.lockOnce) {
-        locked = true;
-        teardown();
-      }
-    };
-
-    const fadeInIfAllowed = () => {
-      if (cfg.lockOnce && locked) return;
-      cue.classList.remove('fade-out');
-    };
-
-    // Scroll threshold fallback (works without sentinel)
-    const onScrollCheck = () => {
-      const vh = window.innerHeight || 0;
-      const doc = document.documentElement;
-      const maxScroll = Math.max(0, doc.scrollHeight - vh);
-      const progress = maxScroll > 0 ? (window.scrollY / maxScroll) : 0;
-      // Trigger as soon as either threshold is met (whichever comes first)
-      const pxOrVhThreshold = Math.min(cfg.thresholdPx, cfg.thresholdPctOfVh * vh);
-      if (window.scrollY >= pxOrVhThreshold || progress >= cfg.docProgress) fadeOut();
-      else fadeInIfAllowed();
-    };
-
-    // Optional sentinel observer (precise fade-out at a certain section)
-    let observer;
-    const setupObserver = () => {
-      const el = document.querySelector(cfg.sentinelSelector);
-      if (!el) return;
-      observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-          if (entry.isIntersecting) fadeOut();
-          else if (!cfg.lockOnce) fadeInIfAllowed();
-        });
-      }, { root: null, threshold: prefersReduced ? 0 : 0.05 });
-      observer.observe(el);
-    };
-
-    // Teardown to prevent duplicate listeners
-    const teardown = () => {
-      if (fadeOutScrollListener) {
-        window.removeEventListener('scroll', fadeOutScrollListener, { passive: true });
-        fadeOutScrollListener = null;
-      }
-      if (observer) {
-        observer.disconnect();
-        observer = null;
-      }
-    };
-
-    // Use a single throttled scroll listener
-    let fadeOutScrollListener = null;
-
-    // Init
-    const start = () => {
-      if (cfg.useSentinel) setupObserver();
-      // Use a single throttled scroll listener for better performance
-      fadeOutScrollListener = throttle(onScrollCheck, 16); // ~60fps is sufficient
-      window.addEventListener('scroll', fadeOutScrollListener, { passive: true });
-      onScrollCheck();
-    };
-
-    // Start immediately; the threshold prevents early hiding at top of page
-    start();
-  })();
-
 
 })();

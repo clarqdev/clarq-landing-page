@@ -1,10 +1,10 @@
 :root { 
-  --bg:#e4e4e4; --ink:#111; --ink-rgb: 17, 17, 17; --revealH:1.1em; --stagger:90ms; --handoff-dx:0px;
+  --bg:rgb(33,33,33); --ink:#ffffff; --ink-rgb: 255, 255, 255; --revealH:1.1em; --stagger:90ms; --handoff-dx:0px;
   
   /* ChatGPT section variables */
   --ref-w: 815px;
   --ref-h: 192px;
-  --pill-w: 700px;
+  --pill-w: 900px;
   --pill-h: 35px;
   --gap: 32px;
   --gpt-bg: #4b4b4b;
@@ -16,20 +16,6 @@
 
 html,body{height:100%; overflow-x:hidden}
 
-/* Hide scrollbar but keep scrolling - comprehensive cross-browser solution */
-.hide-scrollbar,
-html,
-body {
-  overflow: auto;               /* Keep scroll functionality */
-  -ms-overflow-style: none;     /* IE/old Edge */
-  scrollbar-width: none;        /* Firefox */
-}
-.hide-scrollbar::-webkit-scrollbar,
-html::-webkit-scrollbar,
-body::-webkit-scrollbar { 
-  display: none;                /* Chrome/Edge/Safari */
-}
-
 body{
   margin:0; background:var(--bg); color:var(--ink);
   font-family:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,"Apple Color Emoji","Segoe UI Emoji";
@@ -40,135 +26,43 @@ body{
   transition: none;
 }
 
-/* Full-page blending overlay that smoothly inverts the scene */
-#invert-veil{
-  position:fixed; inset:0; background:#000; pointer-events:none;
-  opacity:0; transition:opacity .6s ease; z-index:9999; display:none;
-}
-
-/* Dark theme toggled by scroll only */
-body.theme-dark{ --bg:#111; --ink:#ffffff; --ink-rgb: 255, 255, 255 }
-
 /* Ensure synchronized color changes for main elements */
-.intro, .brand, .location-text, .content-section {
+.header, .brand, .content-section {
   transition: none !important;
 }
 
-/* INTRO starts as a fixed overlay; becomes a normal section on handoff */
-.intro{
-  position:fixed; inset:0; z-index:10; background:var(--bg);
-  display:grid; place-items:center; cursor:pointer; width:100vw;
-  /* Remove transition to make color change instant and synchronized */
+/* Header section */
+.header{
+  position:relative; width:100%; min-height:auto;
+  display:flex; flex-direction:column; align-items:center; justify-content:flex-start;
+  background:var(--bg); padding:clamp(60px, 8vw, 80px) clamp(1rem, 4vw, 2rem) 2rem clamp(1rem, 4vw, 2rem);
+  gap: 0;
+  box-sizing: border-box;
 }
 
-/* Release intro overlay so scroll reaches page */
-.intro.done { 
-  pointer-events: none !important; 
-  touch-action: auto !important; 
-  position: relative !important;
-  z-index: 0 !important;
-}
-.intro-content{ display:flex; flex-direction:column; align-items:center; gap:6px; }
-
-.start-hint{
-  font-weight:600; font-size:clamp(9px,1vw,11px); text-transform:uppercase; line-height:1;
-  letter-spacing:-0.2em; opacity:.9; transition:opacity .2s ease, transform .2s ease
-}
-.intro.started .start-hint{opacity:0; transform:translateY(4px)}
-
-.location-text{
-  position:fixed; top:40px; left:40px; z-index:11;
-  font-weight:500; font-size:clamp(8px,1.2vw,10px); 
-  opacity:0; transform:translateY(10px);
-  transition:opacity .6s ease, transform .6s ease; /* Remove color transition for instant sync */
-  background:transparent !important; background-color:transparent !important;
-  color: var(--ink);
-}
-.intro.started .location-text{
-  animation:fadeInLocation .6s ease .2s forwards;
-}
-
-@keyframes fadeInLocation{
-  from{opacity:0; transform:translateY(10px)}
-  to{opacity:1; transform:translateY(0)}
-}
-
-/* Removed keyframes - using transition instead for more reliable behavior */
-
-/* clarq letters animate; we keep the SAME node and compensate any subpixel delta via --handoff-dx */
+/* Brand logo - smaller and at the top */
 .brand{
-  position:fixed; top:50%; left:50%;
-  transform: translate(-50%, -50%) translateX(var(--handoff-dx));
-  font-size:clamp(64px,20vw,26vw); line-height:1.1; font-weight:600; letter-spacing:-0.12em;
-  pointer-events:none; will-change:transform; width:100vw; text-align:center;
-  border:none; outline:none; box-shadow:none; background:transparent;
+  position:absolute;
+  top: clamp(20px, 3vw, 40px);
+  left: clamp(20px, 3vw, 40px);
+  right: auto;
+  font-size:clamp(24px,4vw,32px); line-height:1.1; font-weight:600; 
+  text-align:left; color: var(--ink);
   -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
-  backface-visibility: hidden; transform-style: preserve-3d;
-  color: var(--ink); /* Explicit color to ensure synchronization */
+  margin:0; padding:0;
+  width:auto;
 }
-.brand-clip{display:block; overflow:hidden; height:0; white-space:nowrap; width:100vw; text-align:center; border:none; outline:none; box-shadow:none; background:transparent; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; backface-visibility: hidden;}
-.ch{display:inline-block; transform:translateY(100%); will-change:transform; border:none; outline:none; box-shadow:none; background:transparent; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; backface-visibility: hidden;}
 
-@keyframes rise{from{transform:translateY(100%)} to{transform:translateY(0)}}
-@keyframes clipOpen{from{height:0} to{height:var(--revealH)}}
-.intro.started .ch{animation:rise 800ms cubic-bezier(.2,.7,.2,1) forwards; animation-delay:calc(var(--i)*var(--stagger))}
-.intro.started .brand-clip{animation:clipOpen 900ms cubic-bezier(.2,.7,.2,1) forwards}
-
-/* Ultimate smoothness page content */
+/* Content section - now minimal since signup is in header */
 .content-section{
-  min-height:150vh; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:8rem 2rem 35vh 2rem; background:var(--bg);
-  /* Ultimate mobile performance */
-  touch-action: pan-y;
-  transform: translateZ(0);
-  will-change: background-color, color;
-  /* No transitions - instant color response */
-  /* Ultimate GPU optimization */
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-  contain: layout style paint;
-  /* Ultimate smoothness */
-  -webkit-transform: translateZ(0);
-  perspective: 1000px;
-}
-.tagline{text-align:center}
-.tagline .line{font-weight:600; font-size:clamp(30px,10vw,100px); line-height:1.1; margin:0; background:transparent !important}
-
-@media (prefers-reduced-motion:reduce){
-  .intro.started .ch{animation:none; transform:translateY(0)}
-  .intro.started .brand-clip{animation:none; height:var(--revealH)}
+  min-height:auto; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; padding:0; background:var(--bg);
 }
 
-/* Mobile-specific instant response optimizations */
-@media (max-width: 768px) {
-  /* NO transitions - instant color changes for maximum smoothness */
-  html, body, #__next, main, header, footer, section, article, aside, div {
-    /* Instant color response for ultimate smoothness */
-  }
-  
-  body {
-    /* Instant color response for ultimate smoothness */
-  }
-  
-  *, *::before, *::after {
-    /* Instant color response for ultimate smoothness */
-  }
-  
-  input, button, textarea, select {
-    /* Instant color response for ultimate smoothness */
-  }
-  
-  .content-section {
-    /* Ultimate smoothness for entire scroll range */
-    min-height: 120vh;
-    padding: 6rem 1.5rem 30vh 1.5rem;
-  }
-}
 
 /* Instant color response - maximum smoothness */
 html, body, #__next, main, header, footer, section, article, aside, div{
   background-color: var(--bg) !important;
   color: var(--ink) !important;
-  /* No transitions - instant color changes for maximum smoothness */
 }
 
 /* Instant text color inheritance */
@@ -222,13 +116,23 @@ html, body {
 }
 
 /* ChatGPT section styling */
+/* Spacing section between brand and signup */
+.spacing-section {
+  width: 100%;
+  height: clamp(200px, 15rem, 400px);
+  min-height: 200px;
+  display: block;
+  flex-shrink: 0;
+  background: transparent;
+}
+
 #chatgpt-section {
   width: var(--ref-w) !important;
   height: var(--ref-h) !important;
   background: var(--gpt-bg);
   color: var(--gpt-text);
   text-align: center;
-  margin: 35rem auto 0 auto !important;
+  margin: 0 auto !important;
   padding: 0 !important;
   display: flex;
   flex-direction: column;
@@ -251,112 +155,6 @@ html, body {
   align-items: center;
 }
 
-@media (max-width: 815px) {
-  /* Fix mobile scrolling - prevent horizontal scroll interference */
-  html, body {
-    overflow-x: hidden !important;
-    -webkit-overflow-scrolling: touch;
-    /* Enable hardware acceleration for smooth scrolling */
-    transform: translateZ(0);
-    will-change: scroll-position;
-  }
-  
-  /* Optimize animations for mobile */
-  * {
-    -webkit-transform-style: preserve-3d;
-    transform-style: preserve-3d;
-    -webkit-backface-visibility: hidden;
-    backface-visibility: hidden;
-  }
-
-  /* Smaller and closer to the corner on mobile */
-  .location-text{
-    top:25px !important;
-    left:25px !important;
-    font-size:clamp(10px, 2.8vw, 12px) !important;
-  }
-
-  #chatgpt-section {
-    /* Fluid container; parent padding handles side gutters */
-    width: 100% !important;
-    max-width: 100% !important;
-    height: auto !important;
-    margin: 26rem auto 0 auto !important; /* raise slightly to help centering */
-    padding: 0 !important;
-    position: static;
-    left: auto;
-    transform: none !important;
-    /* Match desktop heading-to-pill spacing (can tweak) */
-    --gap: 12px;
-    --pill-h: 34px;
-    --pill-w: 100%;
-  }
-
-  #chatgpt-section .chatgpt-inner{
-    width: 100%;
-    height: auto;
-    transform: none !important;
-  }
-
-  /* Keep internal measurements at reference size; visual size comes from scale */
-  #chatgpt-section .prompt-row { 
-    width: min(120%, 800px) !important; 
-    margin: var(--gap) 0 0 0; 
-    padding: 6px 12px !important; 
-    gap: 8px !important; 
-    height: var(--pill-h) !important;
-    position: relative;
-    left: 50%;
-    transform: translateX(-50%);
-  }
-
-  #chatgpt-section .prompt-input { 
-    font-size: 12px !important; 
-    padding: 6px !important; 
-  }
-
-  #chatgpt-section .icon-btn { padding: 4px !important; }
-
-  #chatgpt-section .icon-btn svg { width: 14px !important; height: 14px !important; }
-
-  #chatgpt-section .error-message,
-  #chatgpt-section .response-area { 
-    max-width: min(90%, 320px) !important; 
-    margin: 8px auto 0 auto !important;
-    text-align: center !important;
-    position: relative;
-    left: auto !important;
-    transform: none !important;
-    width: 100% !important;
-  }
-  #chatgpt-section .error-message { font-size: 12px !important; }
-
-  /* Mobile-specific response styling */
-  #chatgpt-section .pulse-dot { 
-    font-size: 12px !important; 
-    justify-content: center !important;
-  }
-  
-  #chatgpt-section .response-message { 
-    font-size: 12px !important; 
-    text-align: center !important;
-  }
-
-  /* Center heading on mobile and make larger */
-  #chatgpt-section h1 { font-size: clamp(18px, 4vw, 24px) !important; text-align: center; margin: 0 0 var(--gap) 0; background: transparent !important; }
-
-  /* Let the page end shortly after the signup sits near the middle */
-  .content-section { 
-    padding-bottom: 40vh !important; 
-    padding-left: 0 !important; 
-    padding-right: 0 !important; 
-  }
-
-  /* Use custom viewport height property for mobile address bar compensation */
-  .intro {
-    height: calc(var(--vh, 1vh) * 100) !important;
-  }
-}
 
 #chatgpt-section h1 {
   font-size: 26px;
@@ -370,53 +168,39 @@ html, body {
 
 /* Prompt row - the main pill shape */
 #chatgpt-section .prompt-row {
-  background: var(--gpt-input) !important;    /* Add !important */
+  background: var(--gpt-input) !important;
   border: 1px solid var(--gpt-border);
-  border-radius: 28px;                 /* Much more curved - full pill shape */
-  padding: 8px 16px;                   /* Adjust padding for contained icons */
+  border-radius: 28px;
+  padding: 8px 12px 8px 16px;
   display: flex;
   align-items: center;
-  gap: 0;  /* Remove uniform gap */
+  gap: 0;
   width: var(--pill-w);
   height: var(--pill-h);
-  overflow: hidden;                    /* Keep icon backgrounds clipped inside pill */
+  overflow: hidden;
 }
 
 /* Now manually space each element */
 #chatgpt-section .prompt-row .icon-btn:first-child {
-  margin-left: -4px;   /* Push + icon farther to the left */
-  margin-right: 2px;  /* Space after + icon */
+  margin-left: -4px;
+  margin-right: 2px;
 }
 
 /* Push microphone icon (and waveform with it) to the right edge */
 #chatgpt-section .prompt-row .icon-btn:nth-child(3) {
-  margin-left: auto;   /* This pushes both right-side icons to the right */
-  margin-right: 8px;   /* Small space between mic and waveform */
-}
-
-/* Reduce right padding to get icons even closer to the edge */
-#chatgpt-section .prompt-row {
-  padding: 8px 12px 8px 16px;  /* Less padding on right side */
-}
-
-/* Reduce size of microphone and waveform icons on desktop only */
-@media (min-width: 816px) {
-  #chatgpt-section .prompt-row .icon-btn:nth-child(3) svg,
-  #chatgpt-section .prompt-row .icon-btn:nth-child(4) svg {
-    width: 18px !important;
-    height: 18px !important;
-  }
+  margin-left: auto;
+  margin-right: 8px;
 }
 
 /* Input blends seamlessly into pill */
 #chatgpt-section .prompt-input {
   flex: 1 1 auto;
-  background: transparent;              
+  background: transparent;
   color: var(--gpt-text);
-  border: none;                        
-  border-radius: 0;                    
-  padding: 8px;                        
-  outline: none !important;            /* Remove all outlines */
+  border: none;
+  border-radius: 0;
+  padding: 8px;
+  outline: none !important;
   caret-color: var(--gpt-text);
   font-size: 14px;
   line-height: 1.4;
@@ -513,7 +297,7 @@ html, body {
   border: none;
   border-radius: 50%;
   background: transparent;
-  color: #FFFFFF;                      /* Pure white icons */
+  color: #FFFFFF;
   cursor: pointer;
   transition: opacity .15s ease;
 }
@@ -528,8 +312,8 @@ html, body {
 
 /* SVG inherits color from parent - works with both fill and stroke */
 #chatgpt-section .icon-btn svg {
-  fill: currentColor !important;       /* For filled icons like yours */
-  stroke: currentColor;                /* For stroked icons */
+  fill: currentColor !important;
+  stroke: currentColor;
 }
 
 /* Light grey circular background for specific icons */
@@ -548,9 +332,9 @@ html, body {
 /* Error message styling */
 .error-message {
   margin-top: 8px;
-  padding: 8px 16px;
+  padding: clamp(6px, 1.5vw, 8px) clamp(12px, 2vw, 16px);
   color: #ff6b6b;
-  font-size: 14px;
+  font-size: clamp(12px, 2vw, 14px);
   line-height: 1.4;
   border-radius: 6px;
   background: rgba(255, 107, 107, 0.1);
@@ -558,7 +342,12 @@ html, body {
   opacity: 0;
   transform: translateY(-10px);
   transition: opacity 0.2s ease, transform 0.2s ease;
+  width: 100%;
   max-width: var(--pill-w);
+  margin-left: auto;
+  margin-right: auto;
+  text-align: center;
+  box-sizing: border-box;
 }
 
 .error-message.show {
@@ -568,10 +357,14 @@ html, body {
 
 /* Response area styling */
 .response-area {
-  margin-top: 3px;  /* More space */
+  margin-top: 3px;
   min-height: 40px;
+  width: 100%;
   max-width: var(--pill-w);
+  margin-left: auto;
+  margin-right: auto;
   text-align: center;
+  box-sizing: border-box;
 }
 
 /* Pulsating dot animation */
@@ -581,7 +374,7 @@ html, body {
   justify-content: center;
   gap: 4px;
   color: var(--gpt-text);
-  font-size: 16px;
+  font-size: clamp(12px, 2vw, 16px);
   line-height: 1.4;
   width: 100%;
 }
@@ -609,9 +402,10 @@ html, body {
 /* Typewriter response styling */
 .response-message {
   color: var(--gpt-text);
-  font-size: 14px;
+  font-size: clamp(12px, 2vw, 14px);
   line-height: 1.4;
   font-family: inherit;
+  text-align: center;
 }
 
 .response-message::after {
@@ -638,6 +432,121 @@ html, body {
 .prompt-row[data-state="submitting"] .icon-btn {
   opacity: 0.6;
   pointer-events: none;
+}
+
+/* Reduce size of microphone and waveform icons on desktop only */
+@media (min-width: 816px) {
+  #chatgpt-section .prompt-row .icon-btn:nth-child(3) svg,
+  #chatgpt-section .prompt-row .icon-btn:nth-child(4) svg {
+    width: 18px !important;
+    height: 18px !important;
+  }
+}
+
+@media (max-width: 815px) {
+  /* Fix mobile scrolling - prevent horizontal scroll interference */
+  html, body {
+    overflow-x: hidden !important;
+    -webkit-overflow-scrolling: touch;
+    transform: translateZ(0);
+    will-change: scroll-position;
+  }
+
+  /* Optimize animations for mobile */
+  * {
+    -webkit-transform-style: preserve-3d;
+    transform-style: preserve-3d;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+  }
+  /* Brand text on the left on mobile */
+  .brand {
+    position: absolute !important;
+    top: clamp(18px, 3vw, 32px) !important;
+    left: clamp(16px, 4vw, 28px) !important;
+    right: auto !important;
+    width: auto !important;
+    text-align: left !important;
+    font-size: clamp(22px, 6vw, 32px) !important;
+    margin: 0 !important;
+  }
+
+  /* Add padding to header to accommodate absolute positioned elements */
+  .header {
+    padding-top: clamp(70px, 12vw, 90px) !important;
+  }
+
+  #chatgpt-section {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
+    position: static;
+    left: auto;
+    transform: none !important;
+    --gap: 12px;
+    --pill-h: 34px;
+    --pill-w: 100%;
+  }
+
+  #chatgpt-section .chatgpt-inner{
+    width: 100%;
+    height: auto;
+    transform: none !important;
+  }
+
+  /* Keep internal measurements at reference size; visual size comes from scale */
+  #chatgpt-section .prompt-row { 
+    width: min(120%, 800px) !important; 
+    margin: var(--gap) 0 0 0; 
+    padding: 6px 12px !important; 
+    gap: 8px !important; 
+    height: var(--pill-h) !important;
+    position: relative;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  #chatgpt-section .prompt-input { 
+    font-size: 12px !important; 
+    padding: 6px !important; 
+  }
+
+  #chatgpt-section .icon-btn { padding: 4px !important; }
+
+  #chatgpt-section .icon-btn svg { width: 14px !important; height: 14px !important; }
+
+  #chatgpt-section .error-message,
+  #chatgpt-section .response-area { 
+    max-width: min(90%, 320px) !important; 
+    margin: 8px auto 0 auto !important;
+    text-align: center !important;
+    position: relative;
+    left: auto !important;
+    transform: none !important;
+    width: 100% !important;
+  }
+  #chatgpt-section .error-message { font-size: 12px !important; }
+
+  /* Mobile-specific response styling */
+  #chatgpt-section .pulse-dot { 
+    font-size: 12px !important; 
+    justify-content: center !important;
+  }
+  
+  #chatgpt-section .response-message { 
+    font-size: 12px !important; 
+    text-align: center !important;
+  }
+
+  /* Center heading on mobile and make larger */
+  #chatgpt-section h1 { 
+    font-size: clamp(18px, 4vw, 24px) !important; 
+    text-align: center; 
+    margin: 0 0 var(--gap) 0; 
+    background: transparent !important; 
+  }
 }
 
 /* Respect users who prefer less motion */
@@ -667,150 +576,4 @@ html, body {
   }
 }
 
-/* ===== SCROLL CUE STYLES ===== */
-
-#scrollCueSection { 
-  position: relative;
-  background: transparent !important;
-  /* Ensure no background on parent container */
-}
-
-/* fixed to bottom-center of the section */
-#scrollCueSection #scrollCue {
-  position: fixed;
-  left: 50%;
-  bottom: 6vh;
-  z-index: 40;
-  pointer-events: none;  /* becomes auto after expand */
-  opacity: 0;
-  transform: translateX(-50%) translateY(10px) translate3d(0, 0, 0); /* Hardware acceleration */
-  transition: opacity .6s ease, transform .6s ease; /* Smooth fade transition */
-  background: transparent !important;
-  /* Ensure no background appears */
-  will-change: transform, opacity; /* Optimize for animations */
-}
-
-/* Show on start - matches "BASED IN TORONTO" fade timing */
-#scrollCueSection #scrollCue.fade-in {
-  opacity: 1;
-  transform: translateX(-50%) translateY(0) translate3d(0, 0, 0); /* Hardware acceleration */
-  transition: opacity .6s ease .2s, transform .6s ease .2s;
-  background: transparent !important;
-  /* Ensure transparent during fade-in too */
-}
-
-/* Fade out when reaching signup section - MUST override fade-in */
-#scrollCueSection #scrollCue.fade-out {
-  opacity: 0 !important;
-  transform: translateX(-50%) translateY(20px) translate3d(0, 0, 0) !important; /* Hardware acceleration */
-  transition: opacity 0.8s ease, transform 0.8s ease !important;
-  pointer-events: none !important;
-  transition-delay: 0s !important;
-}
-
-/* Ensure fade-out always wins over other states */
-#scrollCueSection #scrollCue.fade-in.fade-out,
-#scrollCueSection #scrollCue.is-expanded.fade-out {
-  opacity: 0 !important;
-  transform: translateX(-50%) translateY(20px) translate3d(0, 0, 0) !important; /* Hardware acceleration */
-  transition: opacity 0.8s ease, transform 0.8s ease !important;
-  transition-delay: 0s !important;
-}
-
-/* Mouse look - uses CSS custom properties for color transitions */
-#scrollCueSection .mouse {
-  width: 28px;
-  height: 44px;
-  border: 1px solid rgba(var(--ink-rgb, 17, 17, 17), 0.7);
-  border-radius: 16px;
-  display: grid;
-  place-items: start center;
-  background: transparent !important;
-  /* Aggressively remove any backgrounds */
-  background-color: transparent !important;
-  background-image: none !important;
-  box-shadow: none !important;
-  transition: transform .28s ease, opacity .2s ease, border-color .35s linear;
-  will-change: transform, opacity;
-  transform: translate3d(0, 0, 0); /* Force hardware acceleration */
-}
-
-#scrollCueSection .wheel {
-  display: block;
-  width: 1px;
-  height: 12px;
-  background: rgba(var(--ink-rgb, 17, 17, 17), 0.85);
-  border-radius: 2px;
-  margin: 8px auto 0 auto;
-  animation: wheelMove 1.3s ease-out infinite;
-  opacity: .95;
-  transition: background-color .35s linear;
-}
-
-/* Wheel anim: top -> ~60% -> fade */
-@keyframes wheelMove {
-  0%   { transform: translateY(0);    opacity: .95; }
-  70%  { transform: translateY(14px); opacity: .95; }
-  100% { transform: translateY(14px); opacity: 0; }
-}
-
-/* Pill nav (hidden initially) */
-#scrollCueSection .pillNav {
-  position: absolute;
-  inset: 0;
-  display: none; /* Hide pill nav since no navigation links */
-  align-items: center;
-  justify-content: center;
-  gap: 28px;
-  height: 48px;
-  padding: 0 22px;
-  border-radius: 9999px;
-  background: rgba(var(--ink-rgb, 255, 255, 255), 0.06);
-  border: 1px solid rgba(var(--ink-rgb, 255, 255, 255), 0.1);
-  opacity: 0;
-  transform: scale(.6) translate3d(0, 0, 0); /* Force hardware acceleration */
-  transition: opacity .18s ease, transform .28s ease, background-color .35s linear, border-color .35s linear;
-  pointer-events: none;
-  will-change: transform, opacity;
-}
-
-#scrollCueSection .pillNav a {
-  font-size: 12px;
-  letter-spacing: .12em;
-  color: rgba(var(--ink-rgb, 255, 255, 255), 0.7);
-  text-decoration: none;
-  user-select: none;
-  transition: color .35s linear;
-}
-
-/* Expanded state */
-#scrollCueSection #scrollCue.is-expanded {
-  pointer-events: auto;
-}
-
-#scrollCueSection #scrollCue.is-expanded .mouse {
-  transform: scaleX(11.8) scaleY(1.1) translate3d(0, 0, 0);   /* morph illusion with hardware acceleration */
-  opacity: 0;                             /* fade mouse out as pill fades in */
-}
-
-#scrollCueSection #scrollCue.is-expanded .pillNav {
-  opacity: 1;
-  transform: translate3d(0, 0, 0); /* Hardware accelerated reset */
-}
-
-/* Reduced motion: no animation */
-@media (prefers-reduced-motion: reduce) {
-  #scrollCueSection .wheel { 
-    animation: none; 
-  }
-  #scrollCueSection .mouse,
-  #scrollCueSection .pillNav { 
-    transition: none; 
-  }
-  .intro.started #scrollCueSection #scrollCue {
-    animation: none;
-    opacity: 1;
-    transform: translateX(-50%) translateY(0);
-  }
-}
 

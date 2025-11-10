@@ -6,48 +6,20 @@
   <link rel="icon" type="image/png" href="/favicon.png">
   <title>clarq</title>
   <style>
-/* Load only essential Inter font for mobile performance */
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap');
 </style>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <!-- INTRO -->
-  <div id="invert-veil" aria-hidden="true"></div>
-  <div class="intro" id="intro" aria-label="Intro screen">
-    <div class="intro-content">
-      <div class="brand" id="brand" aria-hidden="true">
-        <span class="brand-clip">
-          <span class="text">
-            <span class="ch" style="--i:0">c</span>
-            <span class="ch" style="--i:1">l</span>
-            <span class="ch" style="--i:2">a</span>
-            <span class="ch" style="--i:3">r</span>
-            <span class="ch" style="--i:4">q</span>
-          </span>
-        </span>
-      </div>
-      <div class="start-hint">click to start</div>
-    </div>
-    <div class="location-text" aria-hidden="true"> BASED IN TORONTO</div>
-  </div>
-
-  <!-- Content -->
-  <div class="content-section">
-    <div class="tagline">
-      <div class="line">revolutionize</div>
-      <div class="line">the way</div>
-      <div class="line">you prompt.</div>
-    </div>
-
-    <!-- ChatGPT Section -->
+  <header class="header">
+    <div class="brand" id="brand">clarq</div>
+    <div class="spacing-section"></div>
     <section id="chatgpt-section" aria-label="Email signup">
       <div class="chatgpt-inner">
       <h1>Sign up for the waitlist.</h1>
 
       <form id="signupForm" novalidate>
         <div class="prompt-row" data-state="idle">
-          <!-- Plus icon on far left -->
           <button type="button" class="icon-btn" aria-label="Add">
             <svg viewBox="0 0 24 24" width="20" height="20" 
                  fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -67,7 +39,6 @@
             required
           />
 
-          <!-- Right side icons: microphone next to waveform -->
           <button type="button" class="icon-btn" aria-label="Voice input">
             <svg viewBox="0 0 256 256" width="20" height="20" 
                  fill="currentColor" aria-hidden="true">
@@ -83,35 +54,14 @@
           </button>
         </div>
         
-        <!-- Error message area -->
         <div id="emailError" class="error-message" role="alert" aria-hidden="true"></div>
       </form>
 
-      <!-- Response area for ChatGPT-style animations -->
       <div id="responseArea" class="response-area" role="status" aria-live="polite" aria-atomic="true"></div>
       </div>
     </section>
-  </div>
+  </header>
 
-  <!-- Scroll Cue Section -->
-  <section id="scrollCueSection">
-    <!-- Scroll cue / pill nav -->
-    <div id="scrollCue" aria-hidden="true">
-      <!-- mouse outline -->
-      <div class="mouse">
-        <span class="wheel" aria-hidden="true"></span>
-      </div>
-
-      <!-- pill nav (hidden until expanded) -->
-      <nav class="pillNav" aria-label="Secondary">
-        <!-- Navigation links removed -->
-      </nav>
-    </div>
-  </section>
-
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/ScrollTrigger.min.js"></script>
-  <script src="colorScroll.js" type="module"></script>
   <script src="script.js"></script>
 
   
